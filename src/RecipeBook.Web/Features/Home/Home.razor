@@ -1,0 +1,14 @@
+@page "/"
+@inject IConfiguration Configuration
+@inject IStringLocalizer<Home> Localizer
+
+<PageTitle>@ProductName</PageTitle>
+
+<main>
+  <h1>@ProductName</h1>
+  <p>@Localizer["DevelopmentStatus"]</p>
+</main>
+
+@code {
+  private string ProductName => Configuration["ProductName"] ?? Localizer["DefaultProductName"];
+}

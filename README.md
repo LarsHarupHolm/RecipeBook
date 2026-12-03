@@ -10,7 +10,7 @@ RecipeBook is a personal open-source project for private recipe management. The 
 
 ## Project status
 
-The project is in its initial development phase. The specifications and implementation plan are available, but this starter package does not contain a runnable application. [ROADMAP.md](docs/ROADMAP.md) is the authoritative source of implementation progress. The features and technologies below describe the intended scope, not a claim that they are already implemented.
+The .NET 10 solution contains four production projects and a minimal Blazor startup page for local development. The roadmap tracks implementation of the planned features and technologies below. [Roadmap](docs/ROADMAP.md)
 
 ## Planned features
 
@@ -69,6 +69,7 @@ RecipeBook/
 ├── .gitattributes
 ├── AGENTS.md
 ├── Directory.Build.props
+├── Directory.Build.targets
 ├── Directory.Packages.props
 ├── global.json
 ├── compose.yaml
@@ -81,15 +82,17 @@ The tree is a target, not a statement that all files or projects exist. Test pro
 
 ## Getting started
 
-This checkout contains the approved documentation and baseline code-style and build configuration. Use Git from the repository root to inspect the working tree.
+From the repository root, use the .NET 10 SDK. The startup was verified with SDK `10.0.404`. If multiple SDKs are installed, check which SDK `dotnet --version` selects before running these commands.
 
 ```sh
-git status --short --branch
+dotnet restore RecipeBook.slnx --locked-mode
+dotnet build RecipeBook.slnx --configuration Release --no-restore
+dotnet run --project src/RecipeBook.Web --configuration Release --no-build
 ```
 
-Read the repository instructions and check the roadmap before starting an approved task. [Agent instructions](AGENTS.md) · [Roadmap](docs/ROADMAP.md)
+Open `http://127.0.0.1:5130` to see the Danish startup page. The launch profile uses `Development` and binds to loopback. The page defaults to the name Opskriften. Set the `ProductName` configuration key to change the title and heading. The startup page is available only in `Development` and runs without local services.
 
-A supported .NET 10 SDK and Docker with Compose are planned for application development. Codex CLI is optional for the agent-assisted workflow. Visual Studio or another compatible editor may be used. The required SDK version, dependency restore, local services, secrets, migrations, development authentication and verified commands will be documented as their implementation tasks are completed. Do not configure production credentials for local development.
+Read the repository instructions and check the roadmap before starting an approved task. [Agent instructions](AGENTS.md) · [Roadmap](docs/ROADMAP.md)
 
 ## Planned tests and code quality
 

@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "RecipeBook.Web": {
+      "commandName": "Project",
+      "applicationUrl": "http://127.0.0.1:5130",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}
