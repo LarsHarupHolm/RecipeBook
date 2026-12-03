@@ -1,0 +1,15 @@
+# Normalize text in Git and use LF in working trees on all platforms.
+* text=auto eol=lf
+# Binary assets.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.heic binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary

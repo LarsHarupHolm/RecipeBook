@@ -1,0 +1,18 @@
+Read AGENTS.md and the relevant project
+documentation.
+
+Implement task M0.01 from docs/ROADMAP.md only.
+
+Check dependencies and the working tree first.
+Follow the acceptance criteria and Definition
+of Done.
+
+Run required verification, update the roadmap
+with actual evidence, and create appropriate
+local Conventional Commits.
+
+Do not push, create a pull request, merge,
+deploy, or provision resources without my
+explicit approval.
+
+Stop after the task and report in English.
