@@ -77,7 +77,7 @@ All tasks inherit the shared Definition of Done from `AGENTS.md`. Acceptance cri
 
 ### M0.02 — Create .NET 10 solution and production projects
 
-- [ ] Verified implementation
+- [x] Verified implementation
 
 **Objective:** Create .NET 10 solution and production projects.
 
@@ -91,7 +91,12 @@ All tasks inherit the shared Definition of Done from `AGENTS.md`. Acceptance cri
 
 **Documentation:** [Requirements](REQUIREMENTS.md) — NFR-005, UX-007; [Architecture](ARCHITECTURE.md); [Design](DESIGN.md) where UI is affected; [Agent instructions](../AGENTS.md).
 
-**Evidence:** Pending.
+**Evidence:** Implementation commit `6ddbd25`, based on `cc5deea` after fetching `origin/main` and confirming M0.01 was verified.
+
+- With .NET SDK `10.0.404`, `dotnet restore RecipeBook.slnx --locked-mode`, `dotnet build RecipeBook.slnx --configuration Release --no-restore --no-incremental` and `dotnet format RecipeBook.slnx --verify-no-changes --no-restore` passed. The Release build produced all four assemblies with zero warnings and errors. The first build exposed a Source Link error on this SHA-256 Git checkout. An MSBuild check confirmed the fix skips Source Link generation for the SHA-256 revision and leaves it enabled for a 40-character revision.
+- `dotnet sln RecipeBook.slnx list` and `dotnet list <project> reference` confirmed the four `net10.0` projects and the reference graph from Architecture section 2. Domain has no references and Application references only Domain. NuGet's direct and transitive audit reported no vulnerable packages for the configured sources. The initial restore required network access for the Web SDK's implicit ASP.NET Core assets package. The existing build configuration generated the four committed lockfiles.
+- `dotnet run --project src/RecipeBook.Web --configuration Release --no-build` started the documented Development profile. The page and Blazor script returned HTTP 200. Chromium rendered the Danish heading from an Interactive Server circuit after receiving HTML with no prerendered heading. The smoke check verified the title override, language, main accessibility landmark and heading, and no horizontal overflow at 320 px and 1280 px in both light and dark browser modes. A local Production-mode host returned HTTP 404 for the page, the framework script and the Blazor negotiation endpoint.
+- `git diff --cached --check` and the staged file review passed. There are no test projects at this stage. Startup and environment isolation were verified through the local HTTP and browser smoke checks.
 
 ### M0.03 — Configure SDK, central packages and compiler settings
 
