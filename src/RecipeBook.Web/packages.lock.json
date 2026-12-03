@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "Microsoft.AspNetCore.App.Internal.Assets": {
+        "type": "Direct",
+        "requested": "[10.0.15, )",
+        "resolved": "10.0.15",
+        "contentHash": "cineG7aU2cpo+CC5rDORY4bFRya0mlaULDpzQ+ncfG0tMyZlWATyVAo2P29i0hH40EElK5O204pjT4XEYALb6g=="
+      },
+      "recipebook.application": {
+        "type": "Project",
+        "dependencies": {
+          "RecipeBook.Domain": "[1.0.0, )"
+        }
+      },
+      "recipebook.domain": {
+        "type": "Project"
+      },
+      "recipebook.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "RecipeBook.Application": "[1.0.0, )",
+          "RecipeBook.Domain": "[1.0.0, )"
+        }
+      }
+    }
+  }
+}
