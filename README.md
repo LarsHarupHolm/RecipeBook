@@ -6,7 +6,7 @@ A shared recipe collection for everyday cooking.
 
 ## Overview
 
-RecipeBook is a personal open-source project for private recipe management. It combines a shared digital cookbook with practical tools for discovering meals and cooking together. The initial application targets a single household with two approved user accounts, a Danish user interface, and a mobile-first experience. The source code is public; application data is private. The product display name is configurable.
+RecipeBook is a personal open-source project for private recipe management. The planned application combines a shared digital cookbook with practical tools for discovering meals and cooking together. The initial application targets a single household with two approved user accounts, a Danish user interface, and a mobile-first experience. The source code is public; application data is private. The product display name is configurable.
 
 ## Project status
 
@@ -81,13 +81,19 @@ The tree is a target, not a statement that all files or projects exist. Test pro
 
 ## Getting started
 
-The first step is to review [AGENTS.md](AGENTS.md), then start task M0.01 in the [roadmap](docs/ROADMAP.md). The starter package contains documentation and baseline code-style/build configuration only. There are no verified application startup, migration or test commands yet.
+This checkout contains the approved documentation and baseline code-style and build configuration. Use Git from the repository root to inspect the working tree.
 
-Planned prerequisites are Git, a supported .NET 10 SDK, Docker with Compose, and Codex CLI if using the agent-assisted workflow. Visual Studio or another compatible editor may be used. The required SDK version, dependency restore, local services, secrets, migrations, development authentication and verified commands will be documented as their implementation tasks are completed. Do not configure production credentials for local development.
+```sh
+git status --short --branch
+```
 
-## Testing and code quality
+Read the repository instructions and check the roadmap before starting an approved task. [Agent instructions](AGENTS.md) · [Roadmap](docs/ROADMAP.md)
 
-Tests are part of each vertical slice. Domain and Application tests cover business behavior; isolated Infrastructure and Web tests cover local logic and UI components. Dedicated Infrastructure and Web integration tests use actual local test services where appropriate, and Web end-to-end tests exercise browser workflows. CI will run the required suites, formatting, build and dependency audit checks. See [AGENTS.md](AGENTS.md) and [ARCHITECTURE.md](docs/ARCHITECTURE.md) for conventions and the Definition of Done. Commands will be added only after verification in the repository.
+A supported .NET 10 SDK and Docker with Compose are planned for application development. Codex CLI is optional for the agent-assisted workflow. Visual Studio or another compatible editor may be used. The required SDK version, dependency restore, local services, secrets, migrations, development authentication and verified commands will be documented as their implementation tasks are completed. Do not configure production credentials for local development.
+
+## Planned tests and code quality
+
+Tests will be part of each vertical slice. Domain and Application tests will cover business behavior. Isolated Infrastructure and Web tests will cover local logic and UI components. Dedicated Infrastructure and Web integration tests will use local test services where appropriate, and Web end-to-end tests will exercise browser workflows. CI will run the required suites, formatting, build and dependency audit checks. Commands will be added after verification in the repository. [Agent instructions](AGENTS.md) · [Architecture](docs/ARCHITECTURE.md)
 
 ## Working with Codex
 
@@ -95,7 +101,7 @@ Use one explicitly approved roadmap task at a time. Codex may implement, test, d
 
 ```text
 Read AGENTS.md and the relevant project documentation.
-Implement task M0.01 from docs/ROADMAP.md only.
+Implement task <task-id> from docs/ROADMAP.md only.
 Check dependencies and the working tree first.
 Follow the acceptance criteria and Definition of Done.
 Run required verification, update the roadmap with actual evidence,
