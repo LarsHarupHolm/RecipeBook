@@ -54,7 +54,7 @@ All tasks inherit the shared Definition of Done from `AGENTS.md`. Acceptance cri
 
 ### M0.01 — Initialize repository structure and project documentation
 
-- [ ] Verified implementation
+- [x] Verified implementation
 
 **Objective:** Initialize repository structure and project documentation.
 
@@ -68,7 +68,12 @@ All tasks inherit the shared Definition of Done from `AGENTS.md`. Acceptance cri
 
 **Documentation:** [Requirements](REQUIREMENTS.md) — SEC-001, SEC-006; [Architecture](ARCHITECTURE.md); [Design](DESIGN.md) where UI is affected; [Agent instructions](../AGENTS.md).
 
-**Evidence:** Pending.
+**Evidence:**
+
+- `git ls-files` confirmed the approved documents, license and root configuration already tracked in `0c046ac`. The starter and task diffs were reviewed. `git diff --cached --check` passed for the README update in `f65ca94`. The starter diff's whitespace notices were intentional Markdown hard breaks.
+- The README bootstrap command `git status --short --branch` ran successfully. All 403 local Markdown file links resolved, and `Directory.Build.props` parsed as XML. The README identifies application setup, features and tests as planned.
+- `git check-ignore` matched all eight sample paths for local environment files, build outputs, IDE state, certificates and publish settings. A `git grep` check for common credential and email patterns and a sensitive-filename review found no matches in the tracked tree or its two baseline commits. The pre-existing `PromptTemplate.txt` edit was preserved byte for byte and left unstaged.
+- `dotnet --list-sdks` found SDK `11.0.100` only. Restore, build, format, dependency audit, tests and application checks were inapplicable because this baseline contains no solution or projects.
 
 ### M0.02 — Create .NET 10 solution and production projects
 
