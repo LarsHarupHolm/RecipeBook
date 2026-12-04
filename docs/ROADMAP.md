@@ -361,7 +361,11 @@ All tasks inherit the shared Definition of Done from `AGENTS.md`. Acceptance cri
 
 **Documentation:** [Requirements](REQUIREMENTS.md) — NFR-001, NFR-002, NFR-005, NFR-009; [Architecture](ARCHITECTURE.md); [Design](DESIGN.md) where UI is affected; [Agent instructions](../AGENTS.md).
 
-**Evidence:** Pending.
+**Evidence (2026-12-04):** [M1.04 Azure review and draft](../spikes/m1.04/README.md), commit `779579e`. Reviewed Microsoft pricing and RBAC documentation and retrieved West Europe DKK retail rates from the Azure Retail Prices API. Linux F1 is listed at DKK 0 with production workloads unsupported by Microsoft. The selected SQL Gen5 serverless compute meter is DKK 3.910298/vCore-hour above the free allowance. The review records Hot LRS and Key Vault Standard rates, the DKK 10 monthly target with 50/80/100% alerts, and the proposed permissions and cleanup procedure. Budget alerts do not cap charges.
+
+**Local verification:** Bicep 0.49.2, `az bicep build --file spikes/m1.04/main.bicep --stdout` exited 0 with no diagnostics. Compiled ARM settings checked for Linux F1, SQL free limits and paid overage, private Hot LRS storage, a Standard RBAC vault and three delete locks.
+
+**Pending:** Owner sign-in and target subscription review for regional Linux F1 and .NET 10, SQL free-offer eligibility and regional SKU availability, budget scope and currency, and effective permissions. ARM validation and what-if require an authorized target resource group. Keep this task open pending verification. Request explicit owner approval of the reviewed region, resource inventory and cost exposure before provisioning. No Azure resource changes were made.
 
 ### M1.05 — Verify approved Azure F1 deployment and SQL connectivity
 
