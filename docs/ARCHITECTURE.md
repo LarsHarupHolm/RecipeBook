@@ -24,7 +24,7 @@ This document defines the technical design of RecipeBook, a private recipe appli
 | ARC-012 | ASP.NET Core Identity with Google and Microsoft external login, two pre-approved profiles. |
 | ARC-013 | Linux Azure App Service F1, Azure SQL serverless, private Blob Storage, Key Vault and Bicep. |
 | ARC-014 | Automated build and tests; explicitly approved production releases and infrastructure changes. |
-| ARC-015 | Cost target DKK 0/month, acceptable planned cost DKK 10/month; cold starts accepted. Paid SQL overage explicitly allowed; other paid SKU upgrades require approval. |
+| ARC-015 | Cost target DKK 0/month, acceptable planned cost DKK 10/month; cold starts accepted. SQL pauses at monthly free-limit exhaustion. Paid SKU upgrades require approval. |
 
 ## 2. Solution and dependency boundaries
 
@@ -379,7 +379,7 @@ One production resource group; region selected based on availability and cost, c
 | App Service plan | Linux F1 | asp-recipebook-prod |
 | Web app | System-assigned Managed Identity | app-recipebook-prod |
 | SQL logical server | Public endpoint, restricted access | sql-recipebook-prod |
-| SQL database | Serverless free offer, paid overage allowed | sqldb-recipebook-prod |
+| SQL database | Serverless free offer, pause at monthly free-limit exhaustion | sqldb-recipebook-prod |
 | Storage account | StorageV2, Standard Hot LRS | strecipebookprod |
 | Key Vault | Standard, key protection | kv-recipebook-prod |
 | Cost Management budget | DKK 10/month, where billing currency allows | budget-recipebook-prod |
@@ -392,9 +392,9 @@ Public service endpoints with TLS, authentication and appropriate firewall restr
 
 ### 8.3 SQL, cost and availability
 
-Use Azure SQL serverless free offer. Owner selected **paid overage**, not stop-until-next-month behavior. This is an explicit exception to the desire for zero cost, not a permission to upgrade other SKUs. Free-offer planning assumptions from requirements review: 100,000 vCore-seconds/month, 32 GB database storage and 32 GB backup storage, seven-day point-in-time recovery. Verify actual offer, subscription eligibility, regional prices and recovery terms before deployment. At a hypothetical billed 0.5 vCore, compute allowance equals about 55.6 active hours; actual CPU/memory billing and auto-pause delay can materially alter consumption. SQL may charge while idle but not paused.
+Use Azure SQL serverless free offer. The owner selected **pause until next month** when the free allowance is exhausted. Set `useFreeLimit: true` and `freeLimitExhaustionBehavior: 'AutoPause'`. Database-backed features become unavailable until the monthly allowance resets. Idle auto-pause is a separate mechanism. Free-offer planning assumptions from requirements review: 100,000 vCore-seconds/month, 32 GB database storage and 32 GB backup storage, seven-day point-in-time recovery. Verify actual offer, subscription eligibility, regional prices and recovery terms before deployment. At a hypothetical billed 0.5 vCore, compute allowance equals about 55.6 active hours; actual CPU/memory billing and auto-pause delay can materially alter consumption. Idle time before auto-pause can consume the allowance.
 
-Target DKK 0 recurring, acceptable planned DKK 10/month. Configure budget alerts at 50%, 80%, 100% (DKK 5/8/10 or equivalent billing currency); monitor actual SQL consumption and all resource charges. Budgets are alerts, not hard spending limits. Paid overage may exceed target; owner decides remediation. Avoid periodic database polling, always-on services and health checks that wake SQL. Dispose connections promptly, investigate pooling and blockers to auto-pause, measure realistic usage. Do not promise cost-free operation.
+Target DKK 0 recurring, acceptable planned DKK 10/month. Configure budget alerts at 50%, 80%, 100% (DKK 5/8/10 or equivalent billing currency); monitor actual SQL consumption and all resource charges. Budgets are alerts, not hard spending limits. Storage, vault operations and applicable transfer can incur charges. The owner decides remediation if projected costs exceed the target. Avoid periodic database polling, always-on services and health checks that wake SQL. Dispose connections promptly, investigate pooling and blockers to auto-pause, measure realistic usage. Do not promise cost-free operation.
 
 ### 8.4 Storage, image processing and consistency
 
@@ -561,7 +561,7 @@ The architecture is approved as a planning baseline, not a tested deployment. Re
 | Gate | Required verification / decision |
 |---|---|
 | Hosting feasibility | .NET 10 Linux F1 runtime, SignalR/WebSockets, memory/CPU quotas, restart and reconnect behavior, native processing and export load. |
-| Cost and region | SKU/free-offer eligibility, actual regional pricing, Key Vault and storage operations, serverless auto-pause and paid overage exposure, budget configuration. |
+| Cost and region | SKU/free-offer eligibility, actual regional pricing, Key Vault and storage operations, serverless idle auto-pause and monthly allowance exhaustion, budget configuration. |
 | Authentication | Real Google/Microsoft account configuration, redirect URLs, provider identity keys, secure CLI bootstrap and recovery, account linking, session expiry/revocation. |
 | Infrastructure access | OIDC and production approval, SQL principals/firewall rules, Managed Identity permissions, Bicep what-if and key protection. |
 | Images | HEIC decoding on chosen Linux runtime, native licenses, resource limits, metadata removal and optimized image settings. |
@@ -588,7 +588,7 @@ Prioritize a small vertical proof of concept (deploy, login, SQL, Blob, HEIC/PDF
 | UX, COOK | Section 6 and DESIGN.md |
 | NFR | Sections 8, 10–14 |
 
-This architecture resolves previous requirements placeholders for project boundaries, UI/authentication choices, publish minimum, independent total duration, nonnumeric quantity support, user-addable category values, ingredient merge, cloud resources, paid SQL overage, and maintenance approach. The companion requirements and design are synchronized with approved design refinements, including random selection, history discovery, Cooking Mode and total-time override. The 30-day logical expiry differs from delayed physical purge and provider retention. Remaining business-rule proposals above are not owner-approved requirements. No favorites, public sharing links, open registration, multi-household support, persistent inventory, substitutions, automated recipe import, offline private data, nutrition/difficulty, timers, full revision history or full backup/import implementation in current scope.
+This architecture resolves previous requirements placeholders for project boundaries, UI/authentication choices, publish minimum, independent total duration, nonnumeric quantity support, user-addable category values, ingredient merge, cloud resources, SQL monthly free-limit pause, and maintenance approach. The companion requirements and design are synchronized with approved design refinements, including random selection, history discovery, Cooking Mode and total-time override. The 30-day logical expiry differs from delayed physical purge and provider retention. Remaining business-rule proposals above are not owner-approved requirements. No favorites, public sharing links, open registration, multi-household support, persistent inventory, substitutions, automated recipe import, offline private data, nutrition/difficulty, timers, full revision history or full backup/import implementation in current scope.
 
 ## 16. Reference documentation for implementation
 

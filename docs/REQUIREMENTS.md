@@ -181,7 +181,7 @@ Acceptance: Anonymous and unauthorized requests to pages, data and image endpoin
 
 | ID | Requirement |
 |---|---|
-| NFR-001 | Target zero recurring Azure cost; acceptable planned monthly cost up to DKK 10. Paid resource changes require owner review. This is a budget target, not a guaranteed billing cap. |
+| NFR-001 | Target zero recurring Azure cost; acceptable planned monthly cost up to DKK 10. Paid resource changes require owner review. Budget alerts do not cap charges. Azure SQL must pause until the next month when the free allowance is exhausted. |
 | NFR-002 | Cold starts and free-tier limitations are acceptable. No paid always-on availability is required. |
 | NFR-003 | Design for at least 1,000 recipes and 3,000 unique ingredients, two users and at most 10 images per recipe. |
 | NFR-004 | Target ordinary recipe search response under two seconds on a warm application at the stated design capacity. Measurement protocol to be defined. |
@@ -215,6 +215,6 @@ Deferred: automated recipe import from websites, text, documents or images; impo
 
 ## 13. Open decisions and acceptance gate
 
-Resolve before implementing affected features: unit catalog and scaling precision; category values and management; matching edge cases, null sort ordering and recent-history boundaries; provider enrollment implementation verification; duration snapshot and recipe-level alert aggregation; image processing limits and library support; exact export scope and privacy; cleanup intervals; performance test protocol and UI verification. Paid SQL overage is approved; budget alerts are set at 50/80/100% of DKK 10, not a hard cap. The proposed decisions above are not owner-approved requirements unless explicitly marked confirmed.
+Resolve before implementing affected features: unit catalog and scaling precision; category values and management; matching edge cases, null sort ordering and recent-history boundaries; provider enrollment implementation verification; duration snapshot and recipe-level alert aggregation; image processing limits and library support; exact export scope and privacy; cleanup intervals; performance test protocol and UI verification. Budget alerts are set at 50/80/100% of DKK 10 or the equivalent in the billing currency. The proposed decisions above are not owner-approved requirements unless explicitly marked confirmed.
 
 A feature is accepted when its applicable requirements and business rules are met, central success and failure cases are tested, accessibility and privacy are considered, and the change does not introduce unapproved recurring costs. MVP sequencing is defined separately; approved architecture and design are in the companion documents.

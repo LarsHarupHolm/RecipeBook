@@ -353,7 +353,7 @@ All tasks inherit the shared Definition of Done from `AGENTS.md`. Acceptance cri
 
 **Dependencies:** M1.01
 
-**Scope:** Check current regional F1/Linux, SQL free offer with paid overage, Hot LRS, Key Vault and budget; draft minimal Bicep, permissions and cleanup plan.
+**Scope:** Check current regional F1/Linux, SQL free offer with pause at monthly allowance exhaustion, Hot LRS, Key Vault and budget; draft minimal Bicep, permissions and cleanup plan.
 
 **Acceptance criteria:** Owner sees dated SKU/cost evidence, 10 DKK target not cap, risks and explicit approval request before provisioning.
 
@@ -361,11 +361,13 @@ All tasks inherit the shared Definition of Done from `AGENTS.md`. Acceptance cri
 
 **Documentation:** [Requirements](REQUIREMENTS.md) — NFR-001, NFR-002, NFR-005, NFR-009; [Architecture](ARCHITECTURE.md); [Design](DESIGN.md) where UI is affected; [Agent instructions](../AGENTS.md).
 
-**Evidence (2026-12-04):** [M1.04 Azure review and draft](../spikes/m1.04/README.md), commit `779579e`. Reviewed Microsoft pricing and RBAC documentation and retrieved West Europe DKK retail rates from the Azure Retail Prices API. Linux F1 is listed at DKK 0 with production workloads unsupported by Microsoft. The selected SQL Gen5 serverless compute meter is DKK 3.910298/vCore-hour above the free allowance. The review records Hot LRS and Key Vault Standard rates, the DKK 10 monthly target with 50/80/100% alerts, and the proposed permissions and cleanup procedure. Budget alerts do not cap charges.
+**Evidence (2026-12-04):** [M1.04 Azure review and draft](../spikes/m1.04/README.md). Reviewed Microsoft pricing and RBAC documentation and retrieved West Europe DKK retail rates. The owner approved pausing SQL until the next monthly reset at free-limit exhaustion. The example totals about DKK 0.75/month before tax, transfer, rotation and other operations, with SQL budgeted at DKK 0 under the free-tier configuration. The DKK 10 budget target and 50/80/100% alerts still apply. Microsoft lists Linux F1 at DKK 0 and states that production workloads on F1 are unsupported.
 
-**Local verification:** Bicep 0.49.2, `az bicep build --file spikes/m1.04/main.bicep --stdout` exited 0 with no diagnostics. Compiled ARM settings checked for Linux F1, SQL free limits and paid overage, private Hot LRS storage, a Standard RBAC vault and three delete locks.
+**Local verification:** Bicep 0.49.2 compiled the revised draft with `az bicep build --file spikes/m1.04/main.bicep --stdout` (exit 0, no diagnostics). Checked the compiled SQL settings for `useFreeLimit: true`, `AutoPause`, 60-minute idle auto-pause, local backup redundancy and the 32 GiB data maximum.
 
-**Pending:** Owner sign-in and target subscription review for regional Linux F1 and .NET 10, SQL free-offer eligibility and regional SKU availability, budget scope and currency, and effective permissions. ARM validation and what-if require an authorized target resource group. Keep this task open pending verification. Request explicit owner approval of the reviewed region, resource inventory and cost exposure before provisioning. No Azure resource changes were made.
+**Authenticated read-only verification (2026-12-04):** ARM reported an enabled Free Trial subscription and DKK billing currency. The subscription budget list was empty and the caller's subscription permissions included wildcard management actions. The Linux F1 location catalog included West Europe and the Linux runtime catalog listed active `DOTNETCORE:10.0`. Storage listed West Europe StorageV2 Standard_LRS without SKU restrictions, and Key Vault provider metadata listed vaults in West Europe. SQL edition and free-slot usage queries returned `SubscriptionNotFound`. App Service quota lookup reported that the subscription was likely unregistered with Microsoft.Web. Provider metadata confirmed that Web, SQL, Storage and Key Vault were unregistered. No resource group was visible and the proposed group did not exist.
+
+**Pending:** Confirm the intended subscription and region, provider registration, SQL free-offer eligibility and slots, F1 quota, final names, target-scope policy and permissions, and budget scope and recipient. ARM validation and what-if require an authorized existing target group. Keep M1.04 open pending verification. Any provider registration, resource group creation or provisioning requires explicit owner approval. No Azure changes were made.
 
 ### M1.05 — Verify approved Azure F1 deployment and SQL connectivity
 
@@ -1753,7 +1755,7 @@ All tasks inherit the shared Definition of Done from `AGENTS.md`. Acceptance cri
 
 **Dependencies:** M1.09, M8.09
 
-**Scope:** Finalize approved Linux F1, SQL free with paid overage, storage/Key Vault/MI, resource locks, tags, budget 50/80/100%, minimal logging; validate/what-if.
+**Scope:** Finalize approved Linux F1, SQL free with pause at monthly allowance exhaustion, storage/Key Vault/MI, resource locks, tags, budget 50/80/100%, minimal logging; validate/what-if.
 
 **Acceptance criteria:** IaC idempotent; no secrets; least privilege; cost evidence reviewed; no provisioning without explicit approval.
 
@@ -2093,7 +2095,7 @@ The following are not resolved by assigning tasks. Confirm with the owner before
 
 | Decision / risk | Resolve by |
 |---|---|
-| Actual Azure regional SKU availability, cost, SQL idle/overage and F1 feasibility | M1.04–M1.09 |
+| Actual Azure regional SKU availability, cost, F1 feasibility, SQL idle behavior and monthly allowance exhaustion | M1.04–M1.09 |
 | HEIC native support, PDF licensing and Linux compatibility | M1.02–M1.03 |
 | Unit catalog, rounding and nonnumeric quantities | M3.03 |
 | Category values/cardinality and referenced category management | M3.04 |

@@ -82,7 +82,7 @@ resource database 'Microsoft.Sql/servers/databases@2023-08-01' = {
     minCapacity: json('0.5')
     autoPauseDelay: 60
     useFreeLimit: true
-    freeLimitExhaustionBehavior: 'BillOverUsage'
+    freeLimitExhaustionBehavior: 'AutoPause'
     maxSizeBytes: 34359738368
     requestedBackupStorageRedundancy: 'Local'
   }
