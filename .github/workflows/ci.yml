@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    name: Build and test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      # The build props audit direct and transitive dependencies and treat NuGet warnings as errors.
+      - name: Restore and audit locked dependencies
+        run: dotnet restore RecipeBook.slnx --locked-mode
+
+      - name: Build Release
+        run: dotnet build RecipeBook.slnx --configuration Release --no-restore
+
+      - name: Verify formatting
+        run: dotnet format RecipeBook.slnx --verify-no-changes --no-restore
+
+      - name: Run unit and component tests
+        run: |
+          for project in src/RecipeBook.*.Tests/*.csproj; do
+            case "$project" in
+              src/RecipeBook.Domain.Tests/*) assembly=RecipeBook.Domain ;;
+              src/RecipeBook.Application.Tests/*) assembly=RecipeBook.Application ;;
+              *)
+                dotnet test --project "$project" --configuration Release --no-build
+                continue
+                ;;
+            esac
+
+            dotnet test --project "$project" --configuration Release --no-build \
+              --results-directory "artifacts/coverage/$assembly" -- \
+              --coverlet --coverlet-output-format cobertura --coverlet-include "[$assembly]*"
+          done
+
+      - name: Run integration tests
+        run: |
+          for project in src/RecipeBook.*.IntegrationTests/*.csproj; do
+            dotnet test --project "$project" --configuration Release --no-build
+          done
+
+      - name: Install Chromium and Linux dependencies
+        run: pwsh src/RecipeBook.Web.EndToEndTests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium --only-shell
+
+      - name: Run Chromium end-to-end tests
+        run: dotnet test --project src/RecipeBook.Web.EndToEndTests/RecipeBook.Web.EndToEndTests.csproj --configuration Release --no-build
+
+      - name: Upload coverage reports
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage
+          path: artifacts/coverage/*/coverage.cobertura.*.xml
+          if-no-files-found: error
+          retention-days: 14
