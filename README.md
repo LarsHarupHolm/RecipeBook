@@ -101,6 +101,47 @@ and verify the result with a locked restore.
 
 Read the repository instructions and check the roadmap before starting an approved task. [Agent instructions](AGENTS.md) · [Roadmap](docs/ROADMAP.md)
 
+### Local SQL Server and Blob Storage
+
+Start Docker Desktop in Linux container mode on an x64 host. Reserve loopback ports `1433` for SQL and `10000` for Azurite. Starting the stack accepts the SQL Server Developer edition license. Use synthetic data with these services. [SQL Server container documentation](https://learn.microsoft.com/sql/linux/quickstart-install-connect-docker)
+
+On first setup, copy the template from the repository root in PowerShell. Keep your existing `.env` on subsequent runs.
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Set `MSSQL_SA_PASSWORD` in the ignored `.env` file to a unique local password with at least eight characters from at least three of the four groups (uppercase letters, lowercase letters, digits and symbols). Single-quote the value in `.env` so Compose reads it literally. Keep the same password while reusing the SQL volume. Validate and start the services with these commands.
+
+```powershell
+docker compose config --quiet
+docker compose up --detach --wait
+docker compose ps
+```
+
+Run the following checks after both services are healthy. The SQL query should return `1`. The unauthenticated blob request should return HTTP `403` with an `Azurite-Blob` server header.
+
+```powershell
+docker compose exec -T sqlserver bash -c 'SQLCMDPASSWORD=$MSSQL_SA_PASSWORD /opt/mssql-tools18/bin/sqlcmd -S 127.0.0.1 -U sa -C -b -Q ''SELECT 1;'''
+curl.exe --include 'http://127.0.0.1:10000/devstoreaccount1?comp=list'
+```
+
+The startup page runs independently of the services. The SQL example targets the future `RecipeBook` database on `127.0.0.1,1433`. Azurite's built-in development account uses `UseDevelopmentStorage=true`. To save the examples for later integration, enter the same local SQL password when prompted. These commands store the settings in .NET User Secrets outside the checkout. The `sa` login and self-signed certificate trust are for local development. [ASP.NET Core User Secrets](https://learn.microsoft.com/aspnet/core/security/app-secrets) · [Azurite connection settings](https://learn.microsoft.com/azure/storage/storage-configure-connection-string)
+
+```powershell
+$sqlPassword = [System.Net.NetworkCredential]::new('', (Read-Host 'Local SQL password' -AsSecureString)).Password
+$sql = [System.Data.Common.DbConnectionStringBuilder]::new()
+$sql.ConnectionString = 'Server=127.0.0.1,1433;Database=RecipeBook;User ID=sa;Encrypt=True;TrustServerCertificate=True'
+$sql['Password'] = $sqlPassword
+@{
+  'ConnectionStrings:RecipeBook' = $sql.ConnectionString
+  'ConnectionStrings:BlobStorage' = 'UseDevelopmentStorage=true'
+} | ConvertTo-Json -Compress | dotnet user-secrets set --project src/RecipeBook.Web
+Remove-Variable sqlPassword, sql
+```
+
+Use `docker compose stop` to stop the services or `docker compose down` to remove the containers and network. Both keep the data volumes. For a clean reset, run `docker compose down --volumes` to delete both local data volumes, then start the services again. The reset keeps `.env` and User Secrets.
+
 ## Tests and code quality
 
 After the locked restore, check formatting with `dotnet format RecipeBook.slnx --verify-no-changes --no-restore`. Review the manual style rules alongside the formatter result. [Agent instructions](AGENTS.md)
