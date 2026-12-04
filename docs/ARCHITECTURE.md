@@ -382,9 +382,9 @@ One production resource group; region selected based on availability and cost, c
 | SQL database | Serverless free offer, pause at monthly free-limit exhaustion | sqldb-recipebook-prod |
 | Storage account | StorageV2, Standard Hot LRS | strecipebookprod |
 | Key Vault | Standard, key protection | kv-recipebook-prod |
-| Cost Management budget | DKK 10/month, where billing currency allows | budget-recipebook-prod |
+| Cost Management budget | Subscription scope, DKK 10/month with actual-cost alerts | budget-recipebook-monthly |
 
-Names are examples; global uniqueness, resource naming limits and regional SKU availability must be checked. Apply documented naming conventions and tags for application, environment and cost management. CanNotDelete locks on critical data resources. Infrastructure as Code uses Bicep, idempotent provisioning and separate manually approved workflow with validation and what-if. Budget may be scoped to resource group or applicable billing scope. No real identities or secrets in tracked parameter files. No paid SKU upgrades or new paid services without explicit approval.
+Resource names are illustrative unless specified by the approved bootstrap. Check global uniqueness, naming limits and regional SKU availability. Apply documented naming conventions and tags for application, environment and cost management. Use CanNotDelete locks on critical data resources. Infrastructure as Code uses independent Bicep templates for the subscription bootstrap (resource group and budget) and the resource-group application infrastructure. Use validation and what-if before applying either template in a separately approved operation. Register providers with Azure CLI. Supply identities, the budget notification address and secrets through private inputs. Paid SKU upgrades and new paid services require explicit approval.
 
 ### 8.2 Network and identities
 
