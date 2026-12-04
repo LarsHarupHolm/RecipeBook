@@ -72,7 +72,7 @@ All tasks inherit the shared Definition of Done from `AGENTS.md`. Acceptance cri
 
 - `git ls-files` confirmed the approved documents, license and root configuration already tracked in `0c046ac`. The starter and task diffs were reviewed. `git diff --cached --check` passed for the README update in `f65ca94`. The starter diff's whitespace notices were intentional Markdown hard breaks.
 - The README bootstrap command `git status --short --branch` ran successfully. All 403 local Markdown file links resolved, and `Directory.Build.props` parsed as XML. The README identifies application setup, features and tests as planned.
-- `git check-ignore` matched all eight sample paths for local environment files, build outputs, IDE state, certificates and publish settings. A `git grep` check for common credential and email patterns and a sensitive-filename review found no matches in the tracked tree or its two baseline commits. The pre-existing `PromptTemplate.txt` edit was preserved byte for byte and left unstaged.
+- `git check-ignore` matched all eight sample paths for local environment files, build outputs, IDE state, certificates and publish settings. A `git grep` check for common credential and email patterns and a sensitive-filename review found no matches in the tracked files of the working tree or either baseline commit. The pre-existing `PromptTemplate.txt` edit was preserved byte for byte and left unstaged.
 - `dotnet --list-sdks` found SDK `11.0.100` only. Restore, build, format, dependency audit, tests and application checks were inapplicable because this baseline contains no solution or projects.
 
 ### M0.02 — Create .NET 10 solution and production projects
@@ -210,17 +210,18 @@ All tasks inherit the shared Definition of Done from `AGENTS.md`. Acceptance cri
 
 **Documentation:** [Requirements](REQUIREMENTS.md) — NFR-006, NFR-007, SEC-005, SEC-008; [Architecture](ARCHITECTURE.md); [Design](DESIGN.md) where UI is affected; [Agent instructions](../AGENTS.md).
 
-**Evidence:** Implementation commit `ac46c8f`, based on `8cf437d` with M0.06 verified and a clean starting tree. Used the local inspection verification path while remote approval was pending.
+**Evidence:** Implementation commit `ac46c8f`, based on `8cf437d` with M0.06 verified and a clean starting tree. Local inspection preceded hosted verification.
 
 - `actionlint` 1.7.12 passed on both workflows. Reviewed the four upstream action releases and all seven full-SHA references. Both workflows target Ubuntu 24.04 and run on pull requests targeting `main` and pushes to `main`. CI grants `contents: read`. CodeQL uses C# build mode `none` and adds only `security-events: write` for results. Both disable persisted checkout credentials. The workflow review found no production environment, secrets, OIDC or deployment references.
 - On Windows with SDK `10.0.404`, `dotnet restore RecipeBook.slnx --locked-mode`, `dotnet build RecipeBook.slnx --configuration Release --no-restore` and `dotnet format RecipeBook.slnx --verify-no-changes --no-restore` passed. The build had zero warnings and errors. The NuGet audit properties enabled direct and transitive auditing at low severity and above with warnings as errors. `dotnet package list --include-transitive --vulnerable --no-restore` found no known vulnerabilities for the configured sources. All 11 lockfiles were unchanged.
 - Ran the three CI test commands and loops with Git Bash and Playwright's cached Chromium headless shell. All 8 tests across 7 projects passed with zero skipped. `dotnet test --solution RecipeBook.slnx --configuration Release --no-build` independently passed all 8. The artifact pattern matched both generated Cobertura reports, each with zero measurable lines. The upload step sets `retention-days: 14`.
 - With GitHub's Bash error flags, both test loops stopped at the first simulated nonzero `dotnet test` exit and preserved its status. The Chromium step returned exit code `2` when an empty browser cache caused one real test failure. The suite passed again with the pinned browser cache. The local staged diff and LF checks passed.
-- The Playwright installer wrapper was blocked by the local Windows PowerShell signing policy. A dry run of the bundled Playwright CLI confirmed the headless-shell selection. GitHub-hosted execution, Linux browser dependency installation, artifact upload and CodeQL result publication remain unverified pending remote approval.
+- The Playwright installer wrapper was blocked by the local Windows PowerShell signing policy. A dry run of the bundled Playwright CLI confirmed the headless-shell selection.
+- On 4 December 2026, GitHub-hosted CI and CodeQL passed for PR #7 and on `main` at `f591355`. The hosted CI job installed the Chromium headless shell and Linux dependencies, passed the Chromium end-to-end tests, and published the `coverage` artifact with a 14-day expiry. The GitHub API also confirmed CodeQL analysis publication for that `main` commit. [PR #7](https://github.com/LarsHarupHolm/RecipeBook/pull/7) · [Hosted CI and coverage](https://github.com/LarsHarupHolm/RecipeBook/actions/runs/47311113363) · [Hosted CodeQL](https://github.com/LarsHarupHolm/RecipeBook/actions/runs/47311113264)
 
 ### M0.08 — Configure Renovate, PR template and repository protection
 
-- [ ] Verified implementation
+- [x] Verified implementation
 
 **Objective:** Configure Renovate, PR template and repository protection.
 
@@ -238,10 +239,20 @@ All tasks inherit the shared Definition of Done from `AGENTS.md`. Acceptance cri
 
 - Renovate `45.14.1` passed `renovate-config-validator --strict --no-global renovate.json`. The offline `renovate --platform=local --dry-run=extract --print-config` detected central NuGet versions, the .NET SDK, GitHub Actions and Compose images. The resolved config confirmed grouped Monday UTC updates, immediate and separate `security` PRs for vulnerability alerts, disabled automerge and SHA pinning for actions. The PR template covers purpose, changes, verification, requirements and risks. The [README](../README.md#development-workflow) documents manual review and owner setup.
 - With .NET SDK `10.0.404`, locked restore, Release build and format verification passed. The build had zero warnings and errors. `dotnet package list --include-transitive --vulnerable --no-restore` found no known vulnerabilities in the configured sources. The first solution test run passed seven tests and failed the browser test because Playwright looked in its default cache. With `PLAYWRIGHT_BROWSERS_PATH` set to the existing `artifacts/playwright-browsers` cache, `dotnet test --solution RecipeBook.slnx --configuration Release --no-build` passed all eight tests with zero skipped. Staged diff and LF checks passed.
-- Read-only GitHub API inspection on 4 December 2026 confirmed the active `Default` ruleset covers `main`. It requires a pull request with zero approving reviews, blocks force pushes and has an empty bypass list. GitHub reported secret scanning, push protection and Dependabot alerts enabled. Repository settings allow squash merging only, disable auto-merge and delete head branches after merging.
-- Both `Build and test` and `Analyze C#` succeeded on the existing `main` commit `69bde8d`. The ruleset has no required status checks. The owner still needs to require both checks and verify the settings. GitHub provides the required controls for public repositories. Hosted Renovate operation, including generated lockfiles, remains unverified until the owner enables the app for the landed configuration.
+- Read-only GitHub API inspection on 4 December 2026 confirmed that the active `Default` ruleset applies to `main`. It requires pull requests and resolved review threads, with zero required approving reviews. The bypass list is empty, force pushes and deletion of `main` are blocked, and both the ruleset and repository permit squash merging only. Auto-merge is disabled and merged PR head branches are automatically deleted. Secret scanning, push protection and Dependabot alerts are enabled. [Effective ruleset](https://github.com/LarsHarupHolm/RecipeBook/rules/28691207)
+- The ruleset requires `Build and test` and `Analyze C#` from GitHub Actions in strict mode, so branches must be up to date before merging. Both checks passed on `main` at `f591355`. The earlier hosted runs also passed at `69bde8d`. [Build and test](https://github.com/LarsHarupHolm/RecipeBook/actions/runs/47311113363/job/144966399409) · [Analyze C#](https://github.com/LarsHarupHolm/RecipeBook/actions/runs/47311113264/job/144966399535)
+- The owner enabled Renovate, and `renovate[bot]` created the Dependency Dashboard in RecipeBook. This verifies hosted repository access and issue creation. The available credentials could not read the app installation's repository selection or permission grants, including Dependabot-alert read access. [Dependency Dashboard #9](https://github.com/LarsHarupHolm/RecipeBook/issues/9)
 
-**M0 gate:** [ ] Owner approval pending (record evidence and approval here).
+**Outstanding verification, deferred beyond M0 by the owner**
+
+- [ ] When the first hosted Renovate dependency update PR becomes available, verify the expected grouping, generated lockfiles, full commit SHA pins for any updated GitHub Actions, and passing required checks. Record the PR and results here.
+
+**M0 closure review**
+
+- With SDK `10.0.404`, locked restore, Release build and format verification passed. Build reported zero warnings and errors. The direct and transitive NuGet audit found no known vulnerabilities in the configured sources. All eight solution tests passed with zero skipped, including Chromium using the existing Playwright browser cache.
+- The owner accepted the previously identified personal contributor email in historical Git metadata as a one-time legacy privacy exception. The owner chose to retain the existing history and acknowledges that the information may remain publicly accessible. Future owner-authored commits use the configured GitHub noreply identity. Intentional public contributor attribution and legitimate GitHub service identities are preserved.
+
+**M0 gate:** [ ] Owner approval pending. All eight M0 tasks have verified evidence above. The first hosted Renovate update PR remains an explicitly deferred verification.
 
 ## M1 — Technical Proof of Concept
 

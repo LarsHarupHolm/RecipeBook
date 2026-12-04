@@ -351,7 +351,7 @@ Deny by default: authenticated and approved-active-user policy at Web boundaries
 
 Development-only authentication with two fictional users, no real external accounts needed for ordinary CI. Production refuses startup if test authentication enabled; additionally exclude or strongly isolate test-only endpoints from production. Test authorization, invitations, linking, deactivation and direct endpoint access. Real OAuth setup and provider behavior require separate smoke tests.
 
-Secrets: local User Secrets; production App Service configuration, Key Vault for Data Protection and additional secrets only if needed. No secrets, real identities, credentials, personal data or provider tokens in source/history, logs, screenshots, issue tracker or CI artifacts. Persist Data Protection key ring in private Blob Storage and protect keys using Key Vault; stable application discriminator, least privilege and retention of keys needed to decrypt existing cookies. Verify restart/redeployment and key rotation behavior. Use built-in cryptography/security mechanisms.
+Secrets: local User Secrets; production App Service configuration, Key Vault for Data Protection and additional secrets only if needed. Keep secrets, credentials, provider tokens, private household information, real application user identities and other private personal information out of source, Git history, logs, screenshots, the issue tracker and CI artifacts. Persist Data Protection key ring in private Blob Storage and protect keys using Key Vault; stable application discriminator, least privilege and retention of keys needed to decrypt existing cookies. Verify restart/redeployment and key rotation behavior. Use built-in cryptography/security mechanisms.
 
 ## 8. Azure infrastructure and operational design
 
@@ -501,7 +501,7 @@ Nullable reference types, implicit usings, file-scoped namespaces, async/await f
 
 - Applicable requirements and acceptance criteria satisfied; architecture and AGENTS.md respected.
 - Solution builds without warnings/errors; relevant new and existing tests pass, including critical rules and edge cases.
-- Server-side authorization enforced; no secrets or real personal data introduced.
+- Server-side authorization enforced. Repository content and artifacts meet SEC-001 and SEC-005.
 - Database changes have migrations; destructive changes identified and reviewed.
 - Relevant UI works on mobile/desktop, light/dark, keyboard and accessibility considerations addressed.
 - Documentation updated when behavior/architecture changes; no unrelated refactoring or unjustified dependencies.
@@ -511,6 +511,8 @@ Nullable reference types, implicit usings, file-scoped namespaces, async/await f
 ### 12.1 Git and Codex permissions
 
 GitHub Flow: main plus short-lived feature branches, type-prefix and kebab-case (`feature/recipe-management`, `fix/rating-validation`, `refactor/...`, `docs/...`, `infra/...`, `chore/...`). Conventional Commits in English (`feat(recipes): add recipe creation`). Squash merge and delete branch. Protect main: PR and successful required checks, no mandatory additional reviewer for solo project; no direct commits or force push. Owner controls merging.
+
+Preserve intentional public contributor attribution and legitimate GitHub service identities in Git. Use the owner's configured GitHub noreply identity for all owner-authored commits. [SEC-001](REQUIREMENTS.md#9-security-and-privacy)
 
 Codex may create local branches, modify code, run tests and commit locally within assigned scope. **Push and PR creation require owner approval. Codex never merges PRs on its own or deploys/provisions production without explicit approval.** Do not bypass these restrictions through alternative tools, workflows or credentials. PR template: purpose, changes, tests, applicable requirement IDs and risks. Do not include production data or secrets.
 
