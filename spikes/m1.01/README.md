@@ -16,6 +16,17 @@ powershell.exe -NoProfile -File spikes/m1.01/bin/Release/net10.0/playwright.ps1 
 powershell.exe -NoProfile -File spikes/m1.01/Verify.ps1
 ```
 
+If the execution policy rejects the generated Playwright script, use the Playwright .NET installer API with the same cache and then run `Verify.ps1` from a PowerShell session authorized to run the repository script.
+
+```powershell
+$installer = (Resolve-Path spikes/m1.01/bin/Release/net10.0/Microsoft.Playwright.dll).Path
+$env:PLAYWRIGHT_DRIVER_SEARCH_PATH = Split-Path -Parent $installer
+[Reflection.Assembly]::Load([IO.File]::ReadAllBytes($installer)) | Out-Null
+if ([Microsoft.Playwright.Program]::Main(@('install', 'chromium', '--only-shell')) -ne 0) {
+  throw 'Playwright could not install Chromium.'
+}
+```
+
 The runner validates Compose, starts a uniquely named project, waits for both services to be healthy and runs Chromium against real Kestrel. Playwright checks the `/_blazor` WebSocket and activates the Danish button with the keyboard on desktop in light mode and by touch in a mobile-sized dark mode viewport. Each event inserts a row and queries it from a separate EF Core context. The same event uploads synthetic bytes to a private container, downloads and compares the bytes, and then sends a credential-free GET to the identical blob. Success requires the localized status to appear after server confirmation and the anonymous GET to return HTTP `403`.
 
 ## Isolation and cleanup

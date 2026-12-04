@@ -262,7 +262,7 @@ All tasks inherit the shared Definition of Done from `AGENTS.md`. Acceptance cri
 
 ### M1.01 — Verify local Blazor, SQL Server and Azurite integration
 
-- [ ] Verified implementation
+- [x] Verified implementation
 
 **Objective:** Verify local Blazor, SQL Server and Azurite integration.
 
@@ -276,7 +276,15 @@ All tasks inherit the shared Definition of Done from `AGENTS.md`. Acceptance cri
 
 **Documentation:** [Requirements](REQUIREMENTS.md) — NFR-005; [Architecture](ARCHITECTURE.md); [Design](DESIGN.md) where UI is affected; [Agent instructions](../AGENTS.md).
 
-**Evidence:** Pending.
+**Evidence (4 December 2026):** Implementation commit `65e2b88` started from a clean `main` at `95c77f7`, confirmed against the GitHub `main` ref. The baseline records owner approval of the M0 gate and verification of M0.01–M0.08. The opt-in spike is outside `RecipeBook.slnx`, publishing, ordinary CI and the application dependency graph. Its runner, reproduction steps and recovery cleanup are documented in the [spike README](../spikes/m1.01/README.md).
+
+- On Windows x64 with .NET SDK `10.0.404`, Docker Desktop's Linux engine `29.10.1` and Compose `5.8.1`, `powershell.exe -NoProfile -File spikes/m1.01/Verify.ps1` passed with fresh volumes and the repository's SQL Server Developer `2022-CU28-ubuntu-22.04` and Azurite `3.38.0` images. Compose validated the effective configuration with `config --quiet`, and `up --detach --wait` reported both services healthy. Playwright `1.65.2` used the existing pinned Chromium headless shell cache. The sandboxed PowerShell session rejected the unsigned generated `playwright.ps1` installer under `AllSigned`. The documented Playwright .NET installer API returned `0` with the existing cache and required no policy change.
+- Chromium observed the `/_blazor` WebSocket on real loopback Kestrel. Desktop keyboard activation in light mode and mobile-sized touch activation in dark mode each changed the localized status after the server completed its checks. The Danish language and title, keyboard focus, accessible control and status roles, and viewport fit were checked.
+- Each browser event inserted one synthetic row through EF Core SQL Server `10.0.15` and read its exact value through a separate context. Azure Blob SDK `12.30.2` used service API `2025-11-05`, confirmed private container access and uploaded and downloaded byte-identical synthetic content. The direct credential-free GET for the same blob returned HTTP `403` with `AuthorizationFailure` in both scenarios.
+- An intentional run with a missing Chromium cache exited `1`. A new run with the pinned cache and fresh volumes exited `0`. The runner used project-scoped `down --volumes` in both cases. `docker ps -a`, `docker volume ls` and `docker network ls` with the spike project name filter confirmed zero residual containers, volumes or networks. The runner generated temporary credentials in memory, and source and output review found no credentials or connection strings exposed.
+- `dotnet restore <target> --locked-mode`, `dotnet build <target> --configuration Release --no-restore`, `dotnet format <target> --verify-no-changes --no-restore` and `dotnet package list --project <target> --include-transitive --vulnerable --no-restore` passed for both `RecipeBook.slnx` and `spikes/m1.01/RecipeBook.LocalIntegrationSpike.csproj`. Both builds had zero warnings and errors. The NuGet audit found no known vulnerabilities in the configured sources. The direct dependency licenses are MIT. Transitive package metadata also includes Apache 2.0 and bundled Microsoft native-component license terms. The initial spike build flagged initializer formatting, which was corrected and rechecked. `dotnet test --solution RecipeBook.slnx --configuration Release --no-build` passed all eight existing tests with zero skipped. Staged diff and LF checks passed.
+
+**Findings and limits:** The browser-triggered path works with short-lived contexts, separate SQL readback, and private emulator storage. The disposable setup uses local SQL `sa` and local certificate trust, a shared-key Azurite account, and a schema created inside the spike volume. These are local test settings. The evidence covers the pinned local stack and Chromium emulation. Production Identity, migrations, Azure SQL and Blob Storage authorization, managed identity, networking and physical mobile devices remain outside this task.
 
 ### M1.02 — Verify HEIC decoding and WebP image processing on Linux
 
