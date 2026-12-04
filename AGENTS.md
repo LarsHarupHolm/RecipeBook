@@ -76,7 +76,9 @@ Member ordering: constants, static fields, instance fields, constructors, proper
 
 Do not use the null-forgiving operator without justification, empty catch blocks or silent exception swallowing, unjustified analyzer suppressions, async void except necessary event handlers, or `.Result`/`.Wait()` on async operations. Use async/await for I/O; propagate cancellation and put CancellationToken last where relevant. Use TimeProvider for business time and Guid.CreateVersion7 for new IDs as specified.
 
-`.editorconfig`, `.gitattributes` and `Directory.Build.props` implement the mechanically enforceable subset of this style. Review the remaining rules manually; the built-in analyzer cannot express the exact brace exception. Do not introduce extra analyzer packages merely to enforce it.
+`.editorconfig` configures editor and formatter rules, `.gitattributes` normalizes Git text files to LF and identifies binary assets, and `Directory.Build.props` enables built-in analyzers and build-time code style checks. The primary-constructor and brace suggestions are visible in `dotnet format style --verify-no-changes --no-restore --severity info --diagnostics IDE0290 IDE0011`.
+
+In review, apply the full brace rule above. `when_multiline` accepts the short-return guard and can also accept a single-line non-return body, which requires braces here. Review whether a constructor needs to preserve invariants or framework compatibility, and check the line length guideline, member ordering, async suffixes and test method naming manually. Do not introduce extra analyzer packages merely to enforce these rules.
 
 ## Implementation boundaries
 
