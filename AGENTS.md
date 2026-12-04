@@ -22,6 +22,19 @@ Use GitHub Flow: short-lived branches with type prefixes and kebab-case (`featur
 
 Follow the documented CI/release/deployment design: Linux runners, locked restore, build/test/format/security checks, manually created SemVer releases, same verified artifact deployed through manual dispatch and protected environment. Separate approved infrastructure and migration operations; no startup migrations or automated database rollback. No production credentials for untrusted PRs. Pin external actions to full commit SHAs; use OIDC and least privilege. Serialize production deployments. Do not trigger deployment as part of ordinary coding work.
 
+### Git command execution
+
+When staging files, prefer explicit repository-relative file paths without the standalone `--` separator.
+
+Example:
+`git add global.json Directory.Packages.props README.md`
+
+Use `--` when necessary to avoid ambiguity between options and file paths.
+
+Do not stage unrelated changes or use `git add .` as a workaround for approval prompts.
+
+All existing sandbox and approval rules remain in effect.
+
 ## C# and repository style
 
 Use .NET 10 stable language features, nullable reference types, implicit usings, file-scoped namespaces, explicit access modifiers where applicable, sealed classes unless inheritance is intended. Prefer readable code rather than minimal character count. Avoid unnecessary abstractions, abbreviations, magic numbers for significant rules and duplicated business logic.
