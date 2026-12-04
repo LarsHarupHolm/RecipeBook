@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
+    <UserSecretsId>RecipeBook.Web-410ea365-5233-4181-a1df-2daf07a23786</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

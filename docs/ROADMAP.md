@@ -173,7 +173,7 @@ All tasks inherit the shared Definition of Done from `AGENTS.md`. Acceptance cri
 
 ### M0.06 — Configure SQL Server and Azurite with Docker Compose
 
-- [ ] Verified implementation
+- [x] Verified implementation
 
 **Objective:** Configure SQL Server and Azurite with Docker Compose.
 
@@ -187,7 +187,12 @@ All tasks inherit the shared Definition of Done from `AGENTS.md`. Acceptance cri
 
 **Documentation:** [Requirements](REQUIREMENTS.md) — NFR-005, SEC-010; [Architecture](ARCHITECTURE.md); [Design](DESIGN.md) where UI is affected; [Agent instructions](../AGENTS.md).
 
-**Evidence:** Pending.
+**Evidence:** Implementation commit `1a0b0d0`, based on `1c5d5c6` with M0.05 verified and a clean starting tree.
+
+- On Windows with Docker Desktop's Linux x64 engine and Compose `5.8.1`, ran the README setup from a fresh local clone. `docker compose config --quiet` passed with a generated local password and rejected the empty template. `docker compose up --detach --wait` brought SQL Server 2022 CU28 and Azurite 3.38.0 to healthy status. `docker compose ps` showed only the two loopback port mappings, `127.0.0.1:1433` and `127.0.0.1:10000`.
+- The documented `sqlcmd` smoke query returned `1`. An authenticated SQL query from the Windows host confirmed Developer Edition (64-bit). The host-side Azurite request returned HTTP `403` with `Server: Azurite-Blob/3.38.0`, confirming connectivity and rejection of an anonymous container list.
+- `docker compose stop` and `docker compose down` succeeded. Docker confirmed both volumes remained after `down`. `docker compose down --volumes` removed both disposable volumes and preserved `.env`. `git check-ignore -v .env` verified the template copy stayed ignored and the clone's working tree stayed clean. The staged diff contained the empty template and the Web project User Secrets identifier.
+- On .NET SDK `10.0.404`, locked restore, Release build and `dotnet format RecipeBook.slnx --verify-no-changes --no-restore` passed. The build had zero warnings and errors. The first solution test run lacked Playwright's pinned Chromium headless shell. After installing it in an ignored workspace cache, `dotnet test --solution RecipeBook.slnx --configuration Release --no-build` passed all 8 tests with zero skipped. `dotnet package list --include-transitive --vulnerable --no-restore` reported no known vulnerabilities for the configured sources. The staged diff and LF checks passed.
 
 ### M0.07 — Configure CI and security workflows
 
