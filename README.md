@@ -148,7 +148,7 @@ After the locked restore, check formatting with `dotnet format RecipeBook.slnx -
 
 The solution includes seven xUnit v3 test projects and uses Microsoft Testing Platform. After a Release build, list the discovered cases with `dotnet test --solution RecipeBook.slnx --configuration Release --no-build --list-tests`.
 
-Run the unit, component and integration projects without installing a browser. These two project path patterns also select the suites for the planned Linux CI job.
+Run the unit, component and integration projects without installing a browser. Linux CI uses the same two project path patterns.
 
 ```sh
 for project in src/RecipeBook.*.Tests/*.csproj src/RecipeBook.*.IntegrationTests/*.csproj; do
@@ -175,6 +175,12 @@ dotnet test --project src/RecipeBook.Application.Tests/RecipeBook.Application.Te
 ```
 
 The Domain, Application and Infrastructure smoke tests verify assembly loading until those projects expose behavior. Web smoke tests cover the configurable heading, Development and Production HTTP status, and browser rendering of the Danish startup page. All current test inputs are synthetic. Database, storage and feature-specific workflows will be tested as their implementations land. [Architecture](docs/ARCHITECTURE.md)
+
+### GitHub Actions
+
+The `Build and test` job runs on pull requests targeting `main` and on pushes to `main`. It uses the SDK from `global.json` for locked restore, Release build, format verification and all seven test projects. The locked restore audits direct and transitive NuGet packages with warnings treated as errors. CI installs Chromium's headless shell and its Linux dependencies and retains the two Cobertura reports for 14 days. [CI workflow](.github/workflows/ci.yml)
+
+The separate `Analyze C#` job runs CodeQL on the same events and publishes findings to GitHub code scanning. CI uses read-only repository access. CodeQL additionally has permission to publish security events. [CodeQL workflow](.github/workflows/codeql.yml)
 
 ## Working with Codex
 
