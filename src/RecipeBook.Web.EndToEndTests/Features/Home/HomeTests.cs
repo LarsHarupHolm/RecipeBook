@@ -15,6 +15,7 @@ public sealed class HomeTests
   [Fact]
   public async Task OpenHome_DevelopmentHost_RendersDanishStartupPageAsync()
   {
+    // Arrange
     await using var factory = new WebApplicationFactory<App>();
     await using var host = factory.WithWebHostBuilder(builder => builder
       .UseEnvironment(Environments.Development)
@@ -23,14 +24,16 @@ public sealed class HomeTests
       .ConfigureServices(services => services.AddDataProtection().UseEphemeralDataProtectionProvider()));
     host.UseKestrel(0);
     using var client = host.CreateClient();
+    var address = client.BaseAddress ?? throw new InvalidOperationException("The test host did not report its address.");
 
     using var playwright = await Playwright.CreateAsync();
     await using var browser = await playwright.Chromium.LaunchAsync();
     var page = await browser.NewPageAsync();
 
-    Assert.NotNull(client.BaseAddress);
-    var response = await page.GotoAsync(client.BaseAddress.AbsoluteUri);
+    // Act
+    var response = await page.GotoAsync(address.AbsoluteUri);
 
+    // Assert
     Assert.NotNull(response);
     Assert.True(response.Ok);
     await Assertions.Expect(page.Locator("html")).ToHaveAttributeAsync("lang", "da-DK");

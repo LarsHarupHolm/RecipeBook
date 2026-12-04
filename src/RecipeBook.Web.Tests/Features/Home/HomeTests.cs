@@ -12,6 +12,7 @@ public sealed class HomeTests
   [Fact]
   public async Task Render_ConfiguredProductName_DisplaysNameInMainHeadingAsync()
   {
+    // Arrange
     var fixture = new Fixture();
     var productName = fixture.Create<string>();
     var configuration = new ConfigurationBuilder()
@@ -22,8 +23,10 @@ public sealed class HomeTests
     context.Services.AddSingleton<IConfiguration>(configuration);
     context.Services.AddLocalization(options => options.ResourcesPath = "Resources");
 
+    // Act
     var home = context.Render<HomeComponent>();
 
+    // Assert
     Assert.Equal(productName, home.Find("main h1").TextContent);
   }
 }

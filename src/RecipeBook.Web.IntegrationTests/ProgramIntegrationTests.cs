@@ -16,14 +16,18 @@ public sealed class ProgramIntegrationTests
   [InlineData(false, HttpStatusCode.NotFound)]
   public async Task GetHome_ApplicationEnvironment_ReturnsExpectedStatusAsync(bool isDevelopment, HttpStatusCode expectedStatus)
   {
+    // Arrange
     var environment = isDevelopment ? Environments.Development : Environments.Production;
     await using var factory = new WebApplicationFactory<App>();
     await using var host = factory.WithWebHostBuilder(builder => builder
       .UseEnvironment(environment)
       .ConfigureServices(services => services.AddDataProtection().UseEphemeralDataProtectionProvider()));
     using var client = host.CreateClient();
+
+    // Act
     using var response = await client.GetAsync("/", TestContext.Current.CancellationToken);
 
+    // Assert
     Assert.Equal(expectedStatus, response.StatusCode);
   }
 }

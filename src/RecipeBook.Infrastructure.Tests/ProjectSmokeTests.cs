@@ -8,8 +8,13 @@ public sealed class ProjectSmokeTests
   [Fact]
   public void Load_ReferencedProject_ResolvesAssembly()
   {
-    var assembly = Assembly.Load("RecipeBook.Infrastructure");
+    // Arrange
+    const string ExpectedAssemblyName = "RecipeBook.Infrastructure";
 
-    Assert.Equal("RecipeBook.Infrastructure", assembly.GetName().Name);
+    // Act
+    var assembly = Assembly.Load(ExpectedAssemblyName);
+
+    // Assert
+    Assert.Equal(ExpectedAssemblyName, assembly.GetName().Name);
   }
 }
