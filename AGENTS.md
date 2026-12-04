@@ -26,16 +26,19 @@ Follow the documented CI/release/deployment design: Linux runners, locked restor
 
 ### Git command execution
 
+Execute each Git command as a separate shell tool call.
+Do not combine Git commands using semicolons, logical operators, PowerShell conditionals, or other shell control structures.
+Check the exit code of each command before executing the next command.
+This ensures compatibility with the local Codex execution policy.
+
 When staging files, prefer explicit repository-relative file paths without the standalone `--` separator.
 
 Example:
 `git add global.json Directory.Packages.props README.md`
-
 Use `--` when necessary to avoid ambiguity between options and file paths.
-
 Do not stage unrelated changes or use `git add .` as a workaround for approval prompts.
-
 All existing sandbox and approval rules remain in effect.
+
 
 ## C# and repository style
 

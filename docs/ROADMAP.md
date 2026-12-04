@@ -347,13 +347,13 @@ All tasks inherit the shared Definition of Done from `AGENTS.md`. Acceptance cri
 
 ### M1.04 — Verify Azure availability, pricing and infrastructure plan
 
-- [ ] Verified implementation
+- [x] Verified implementation
 
 **Objective:** Verify Azure availability, pricing and infrastructure plan.
 
 **Dependencies:** M1.01
 
-**Scope:** Check current regional F1/Linux, SQL free offer with paid overage, Hot LRS, Key Vault and budget; draft minimal Bicep, permissions and cleanup plan.
+**Scope:** Check current regional F1/Linux, SQL free offer with pause at monthly allowance exhaustion, Hot LRS, Key Vault and budget; draft minimal Bicep, permissions and cleanup plan.
 
 **Acceptance criteria:** Owner sees dated SKU/cost evidence, 10 DKK target not cap, risks and explicit approval request before provisioning.
 
@@ -361,7 +361,23 @@ All tasks inherit the shared Definition of Done from `AGENTS.md`. Acceptance cri
 
 **Documentation:** [Requirements](REQUIREMENTS.md) — NFR-001, NFR-002, NFR-005, NFR-009; [Architecture](ARCHITECTURE.md); [Design](DESIGN.md) where UI is affected; [Agent instructions](../AGENTS.md).
 
-**Evidence:** Pending.
+**Evidence (2026-12-04):** [M1.04 Azure review and draft](../spikes/m1.04/README.md). Reviewed Microsoft pricing and RBAC documentation and retrieved West Europe DKK retail rates. The owner approved pausing SQL until the next monthly reset at free-limit exhaustion. The example totals about DKK 0.75/month before tax, transfer, rotation and other operations, with SQL budgeted at DKK 0 under the free-tier configuration. The DKK 10 budget target and 50/80/100% alerts still apply. Microsoft lists Linux F1 at DKK 0 and states that production workloads on F1 are unsupported.
+
+**Local verification:** Bicep 0.49.2 compiled both templates. Checked the updated application template for a Sweden Central default, 1-vCore Gen5 serverless SQL, `useFreeLimit: true`, monthly `AutoPause`, no idle override, local backup redundancy and the 32 GiB data maximum. Earlier bootstrap verification confirmed that it contains the resource group and subscription budget and accepts the recipient as a secure parameter.
+
+**Approved bootstrap (2026-12-04):** Azure CLI registered Microsoft.Web, Microsoft.Sql, Microsoft.Storage and Microsoft.KeyVault on the enabled Free Trial subscription. Subscription validation, what-if and deployment succeeded for [bootstrap.bicep](../spikes/m1.04/bootstrap.bicep). Readback confirmed the empty tagged West Europe group `rg-recipebook-prod` and subscription budget `budget-recipebook-monthly` at DKK 10/month with enabled actual-cost thresholds at 50%, 80% and 100% and the intended private recipient. The caller's group permissions included wildcard management actions. No application services or role assignments were created.
+
+**Application verification (2026-12-04):** West Europe and North Europe appeared in the Linux F1 catalog and `DOTNETCORE:10.0` was active. West Europe metadata listed StorageV2 Standard_LRS and Key Vault. Both regions reported SQL free-limit usage of 0 out of 1, and `GP_S_Gen5_1` was unavailable in both. West Europe template-level ARM validation passed. Provider-level validation and what-if returned `RequestDisallowedByAzure` because West Europe was closed to new customers. The read-only North Europe comparison returned `SubscriptionIsOverQuotaForSku` because the subscription has 0 F1 instances available and the template requires 1. [Commands and results](../spikes/m1.04/README.md#verification--2026-12-04)
+
+**Alternative EU region review (2026-12-04):** Sweden Central was the only candidate where application provider validation and what-if passed. The preview showed 14 intended creates. Sweden listed the 1- and 2-vCore Gen5 serverless objectives and reported 0 of 1 free-limit usage. Its App Service usage endpoint returned a wildcard quota of 0 with no explicit F1 row. Germany West Central, France Central and Poland Central each failed preflight with an explicit F1 limit of 0. France listed the two SQL objectives, and Germany West Central and Poland Central listed both as unavailable. The comparable illustrative costs are DKK 0.71/month in Sweden and about DKK 0.75/month in the other three regions. The review made no Azure changes. [Comparison and evidence](../spikes/m1.04/README.md#alternative-eu-regions--2026-12-04)
+
+**SQL alternative:** Sweden Central provider validation and what-if also passed for temporary 1- and 2-vCore inputs without an idle-delay override. Both SQL previews retained the free limit and monthly `AutoPause`. Microsoft documents a fixed 15-minute idle pause on the free tier.
+
+**Approved Sweden Central configuration (2026-12-04):** The owner approved application resources in Sweden Central under the existing Free Trial subscription and West Europe bootstrap group. The application Bicep now omits the idle-delay override and retains 1-vCore SQL with the free limit and monthly `AutoPause`. Provider validation and what-if on the updated template passed with the documented resource names and a placeholder Entra group. What-if reported 14 expected creates.
+
+**Final-input verification (2026-12-04):** Azure CLI resolved the approved Entra security group and verified that the signed-in owner is both a member and an owner. The final parameter file is stored outside the repository. On the existing Free Trial subscription and West Europe resource group, `az deployment group validate` and `az deployment group what-if` both passed with `ProviderNoRbac` and incremental mode. What-if reported 14 expected creates for the Sweden Central application, with the SQL free limit enabled, monthly `AutoPause` and no idle-delay override. The resource inventory remained empty. Application template commit `1965929`. [Final preflight evidence](../spikes/m1.04/README.md#approved-sweden-central-preflight--2026-12-04)
+
+**Remaining approval:** Request explicit owner approval before any application provisioning. Live F1 capacity, runtime behavior and data-plane access remain to be tested during the separately authorized spike. The West Europe bootstrap remains in place.
 
 ### M1.05 — Verify approved Azure F1 deployment and SQL connectivity
 
@@ -1749,7 +1765,7 @@ All tasks inherit the shared Definition of Done from `AGENTS.md`. Acceptance cri
 
 **Dependencies:** M1.09, M8.09
 
-**Scope:** Finalize approved Linux F1, SQL free with paid overage, storage/Key Vault/MI, resource locks, tags, budget 50/80/100%, minimal logging; validate/what-if.
+**Scope:** Finalize approved Linux F1, SQL free with pause at monthly allowance exhaustion, storage/Key Vault/MI, resource locks, tags, budget 50/80/100%, minimal logging; validate/what-if.
 
 **Acceptance criteria:** IaC idempotent; no secrets; least privilege; cost evidence reviewed; no provisioning without explicit approval.
 
@@ -2089,7 +2105,7 @@ The following are not resolved by assigning tasks. Confirm with the owner before
 
 | Decision / risk | Resolve by |
 |---|---|
-| Actual Azure regional SKU availability, cost, SQL idle/overage and F1 feasibility | M1.04–M1.09 |
+| Actual Azure regional SKU availability, cost, F1 feasibility, SQL idle behavior and monthly allowance exhaustion | M1.04–M1.09 |
 | HEIC native support, PDF licensing and Linux compatibility | M1.02–M1.03 |
 | Unit catalog, rounding and nonnumeric quantities | M3.03 |
 | Category values/cardinality and referenced category management | M3.04 |
