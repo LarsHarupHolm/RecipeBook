@@ -1,6 +1,6 @@
 targetScope = 'resourceGroup'
 
-param location string
+param location string = 'swedencentral'
 param appName string
 param sqlServerName string
 param storageName string
@@ -80,7 +80,6 @@ resource database 'Microsoft.Sql/servers/databases@2023-08-01' = {
   }
   properties: {
     minCapacity: json('0.5')
-    autoPauseDelay: 60
     useFreeLimit: true
     freeLimitExhaustionBehavior: 'AutoPause'
     maxSizeBytes: 34359738368

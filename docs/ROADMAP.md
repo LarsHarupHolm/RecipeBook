@@ -363,7 +363,7 @@ All tasks inherit the shared Definition of Done from `AGENTS.md`. Acceptance cri
 
 **Evidence (2026-12-04):** [M1.04 Azure review and draft](../spikes/m1.04/README.md). Reviewed Microsoft pricing and RBAC documentation and retrieved West Europe DKK retail rates. The owner approved pausing SQL until the next monthly reset at free-limit exhaustion. The example totals about DKK 0.75/month before tax, transfer, rotation and other operations, with SQL budgeted at DKK 0 under the free-tier configuration. The DKK 10 budget target and 50/80/100% alerts still apply. Microsoft lists Linux F1 at DKK 0 and states that production workloads on F1 are unsupported.
 
-**Local verification:** Bicep 0.49.2 compiled both templates. Checked the application template for `useFreeLimit: true`, `AutoPause`, 60-minute idle auto-pause, local backup redundancy and the 32 GiB data maximum. Checked that the bootstrap contains the resource group and subscription budget and accepts the recipient as a secure parameter.
+**Local verification:** Bicep 0.49.2 compiled both templates. Checked the updated application template for a Sweden Central default, 1-vCore Gen5 serverless SQL, `useFreeLimit: true`, monthly `AutoPause`, no idle override, local backup redundancy and the 32 GiB data maximum. Earlier bootstrap verification confirmed that it contains the resource group and subscription budget and accepts the recipient as a secure parameter.
 
 **Approved bootstrap (2026-12-04):** Azure CLI registered Microsoft.Web, Microsoft.Sql, Microsoft.Storage and Microsoft.KeyVault on the enabled Free Trial subscription. Subscription validation, what-if and deployment succeeded for [bootstrap.bicep](../spikes/m1.04/bootstrap.bicep). Readback confirmed the empty tagged West Europe group `rg-recipebook-prod` and subscription budget `budget-recipebook-monthly` at DKK 10/month with enabled actual-cost thresholds at 50%, 80% and 100% and the intended private recipient. The caller's group permissions included wildcard management actions. No application services or role assignments were created.
 
@@ -373,7 +373,9 @@ All tasks inherit the shared Definition of Done from `AGENTS.md`. Acceptance cri
 
 **SQL alternative:** Sweden Central provider validation and what-if also passed for temporary 1- and 2-vCore inputs without an idle-delay override. Both SQL previews retained the free limit and monthly `AutoPause`. Microsoft documents a fixed 15-minute idle pause on the free tier.
 
-**Pending:** Sweden Central is recommended for the application. Confirm the region and final deployment inputs, reconcile the documented fixed free-tier idle pause with the draft's explicit setting, and re-run provider validation and what-if. Keep M1.04 open pending owner review. The West Europe bootstrap remains in place. Any quota request, bootstrap change, role assignment or application deployment requires explicit owner approval.
+**Approved Sweden Central configuration (2026-12-04):** The owner approved application resources in Sweden Central under the existing Free Trial subscription and West Europe bootstrap group. The application Bicep now omits the idle-delay override and retains 1-vCore SQL with the free limit and monthly `AutoPause`. Provider validation and what-if on the updated template passed with the documented resource names and a placeholder Entra group. What-if reported 14 expected creates.
+
+**Pending:** Run provider validation and what-if with the actual SQL Entra administrator group supplied privately. Azure CLI found zero security groups visible to the signed-in account. Keep M1.04 open until final-input verification succeeds. The West Europe bootstrap remains in place. Any quota request, bootstrap change, role assignment or application deployment requires explicit owner approval.
 
 ### M1.05 — Verify approved Azure F1 deployment and SQL connectivity
 

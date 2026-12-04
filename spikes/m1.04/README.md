@@ -2,12 +2,12 @@
 
 ## Availability and retail rates · 2026-12-04
 
-West Europe (`westeurope`) is the approved bootstrap region and the region used for the cost estimate. Microsoft publishes regional meters for the selected SQL, Blob and Key Vault configurations. Authenticated checks below record the subscription's deployment restrictions.
+The Free Trial subscription retains the bootstrap in West Europe (`westeurope`). Application resources default to the owner-approved Sweden Central region (`swedencentral`). The [regional comparison](#alternative-eu-regions--2026-12-04) gives the Sweden Central cost estimate. West Europe rates below are the original planning baseline.
 
 | Component | Evidence and planning assumption |
 |---|---|
 | Linux App Service F1 | DKK 0 for the plan. Microsoft lists 60 CPU minutes per day, 1 GB RAM, 1 GB storage and no SLA, and states that production workloads on F1 are unsupported. Microsoft's Linux quickstart documents .NET 10. Confirm regional Linux F1, runtime and subscription quota before any spike. Review F1's support limitation before eventual production use. [Linux pricing](https://azure.microsoft.com/en-us/pricing/details/app-service/linux/) · [.NET quickstart](https://learn.microsoft.com/en-us/azure/app-service/quickstart-dotnetcore) |
-| SQL Database General Purpose serverless Gen5 | Eligible new databases get 100,000 vCore-seconds, 32 GB data and 32 GB backup storage each month. The draft selects `AutoPause`, 0.5 minimum and 1 maximum vCore, a 32 GiB data maximum and seven-day locally redundant PITR. The draft still sends a 60-minute idle delay. Microsoft documents a fixed 15-minute idle delay for the free tier. If the monthly allowance runs out, database-backed features are unavailable until the next monthly reset. [SQL free tier](https://learn.microsoft.com/en-us/azure/azure-sql/database/free-tier#considerations-and-limitations) |
+| SQL Database General Purpose serverless Gen5 | Eligible new databases get 100,000 vCore-seconds, 32 GB data and 32 GB backup storage each month. The draft selects `AutoPause`, 0.5 minimum and 1 maximum vCore, a 32 GiB data maximum and seven-day locally redundant PITR. Azure manages the fixed 15-minute idle pause. If the monthly allowance runs out, database-backed features are unavailable until the next monthly reset. [SQL free tier](https://learn.microsoft.com/en-us/azure/azure-sql/database/free-tier#considerations-and-limitations) |
 | Blob Storage | StorageV2 Standard Hot LRS with private containers and seven-day blob and container soft delete. Retained deleted data, operations and applicable outbound transfer affect charges. LRS and soft delete provide limited recovery coverage. [Blob pricing](https://azure.microsoft.com/en-us/pricing/details/storage/blobs/) |
 | Key Vault Standard | Software-protected RSA key for the Blob-hosted Data Protection key ring. Account for key operations and review rotation costs separately. Preserve prior key versions needed to unwrap the ring. [Key Vault pricing](https://azure.microsoft.com/en-us/pricing/details/key-vault/) |
 | Cost Management | The subscription-level actual-cost budget is DKK 10 per calendar month with alerts at 50%, 80% and 100%, equivalent to DKK 5, 8 and 10. Alerts can lag usage and spending can exceed the target. [Budget setup and permissions](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets) |
@@ -53,7 +53,7 @@ Inventory the approved resources and charges. Remove temporary firewall access a
 
 ## Verification · 2026-12-04
 
-`az bicep build --file spikes/m1.04/main.bicep --stdout` exited 0 with no diagnostics using Bicep 0.49.2. The compiled SQL resource has `useFreeLimit: true`, `freeLimitExhaustionBehavior: 'AutoPause'`, 60-minute idle auto-pause, local backup redundancy and the 32 GiB data maximum.
+`az bicep build --file spikes/m1.04/main.bicep --stdout` verified the early draft with Bicep 0.49.2. The early draft had `useFreeLimit: true`, `freeLimitExhaustionBehavior: 'AutoPause'`, local backup redundancy, the 32 GiB data maximum and the idle override that was later removed.
 
 | Check | Actual result |
 |---|---|
@@ -87,8 +87,14 @@ The public Azure Retail Prices API returned the following DKK consumption meters
 | France Central | 0.130812 | 0.401976 | 0.032022 | 0.75 |
 | Poland Central | 0.133538 | 0.367910 | 0.029297 | 0.75 |
 
-Microsoft documents General Purpose Gen5 serverless at 2 vCores with the free limit enabled and `AutoPause`, and a fixed 15-minute idle pause independent of monthly exhaustion. Sweden's available 1- and 2-vCore objectives were previewed with temporary copies that omit `autoPauseDelay` and preserve the free-limit properties. The repository application draft still contains the original 60-minute input. [SQL free-tier configuration and limitations](https://learn.microsoft.com/en-us/azure/azure-sql/database/free-tier#considerations-and-limitations)
+Microsoft documents General Purpose Gen5 serverless at 2 vCores with the free limit enabled and `AutoPause`, and a fixed 15-minute idle pause independent of monthly exhaustion. Sweden's available 1- and 2-vCore objectives were previewed with temporary copies that omit `autoPauseDelay` and preserve the free-limit properties. [SQL free-tier configuration and limitations](https://learn.microsoft.com/en-us/azure/azure-sql/database/free-tier#considerations-and-limitations)
 
 Both temporary copies passed provider validation and what-if. Each SQL preview showed `Create`, `useFreeLimit: true`, `freeLimitExhaustionBehavior: 'AutoPause'` and no idle-delay override. The preview showed the Gen5 serverless SKU family and name without the numeric capacity. The 2-vCore option shares the same free allowance and can consume it faster under load. Retain the 1-vCore objective as the first choice.
 
-Recommend Sweden Central for the application on this subscription, subject to owner approval and final-input preflight. Reconcile the draft's idle-delay input with the documented free-tier behavior before provisioning. The final resource inventory check returned an empty West Europe group. The bootstrap and application draft were left in place.
+The owner approved Sweden Central for the application, the 1-vCore objective and the provider-managed idle pause. Keep the existing West Europe bootstrap group. The evaluation's resource inventory check returned an empty group.
+
+## Approved Sweden Central preflight · 2026-12-04
+
+Both Bicep templates compiled. Inspection of the application ARM JSON confirmed the Sweden Central default, 1-vCore Gen5 serverless SQL, `useFreeLimit: true`, monthly `AutoPause`, no idle override, local backup redundancy and the 32 GiB data maximum.
+
+`az deployment group validate` and `az deployment group what-if` both exited 0 at `ProviderNoRbac` against the updated application template and existing West Europe group. The commands used the illustrative resource names from the architecture and a placeholder Entra administrator group. The preview contained 14 expected creates with no unsupported changes. Final-input preflight awaits the actual SQL administrator group's name and object ID. Azure CLI found zero security groups visible to the signed-in account. Keep the selected administrator inputs outside tracked files.
