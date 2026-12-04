@@ -470,7 +470,8 @@ SQL Server Developer via Testcontainers, Azurite via Testcontainers. Share conta
 
 ### 11.2 Test conventions
 
-- xUnit v3 built-in assertions, `MethodName_Scenario_ExpectedBehavior`, Arrange/Act/Assert; comments only where helpful.
+- Use xUnit v3 built-in assertions and name test methods `MethodName_Scenario_ExpectedBehavior`.
+- Every test method must include explicit `// Arrange`, `// Act`, and `// Assert` comments, in that order. Verify this during review.
 - Pragmatic TDD for business logic and bug fixes; add regression tests whenever automatically reproducible.
 - Test observable behavior, not implementation details; no tests just for trivial getters/setters/DTOs.
 - Moq for external abstractions; real domain entities and value objects. No mocking DbSet or IQueryable; real SQL queries through integration tests.

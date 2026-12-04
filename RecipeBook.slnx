@@ -1,6 +1,13 @@
 <Solution>
+  <Project Path="src/RecipeBook.Application.Tests/RecipeBook.Application.Tests.csproj" />
   <Project Path="src/RecipeBook.Application/RecipeBook.Application.csproj" />
+  <Project Path="src/RecipeBook.Domain.Tests/RecipeBook.Domain.Tests.csproj" />
   <Project Path="src/RecipeBook.Domain/RecipeBook.Domain.csproj" />
+  <Project Path="src/RecipeBook.Infrastructure.IntegrationTests/RecipeBook.Infrastructure.IntegrationTests.csproj" />
+  <Project Path="src/RecipeBook.Infrastructure.Tests/RecipeBook.Infrastructure.Tests.csproj" />
   <Project Path="src/RecipeBook.Infrastructure/RecipeBook.Infrastructure.csproj" />
+  <Project Path="src/RecipeBook.Web.EndToEndTests/RecipeBook.Web.EndToEndTests.csproj" />
+  <Project Path="src/RecipeBook.Web.IntegrationTests/RecipeBook.Web.IntegrationTests.csproj" />
+  <Project Path="src/RecipeBook.Web.Tests/RecipeBook.Web.Tests.csproj" />
   <Project Path="src/RecipeBook.Web/RecipeBook.Web.csproj" />
 </Solution>

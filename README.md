@@ -105,7 +105,35 @@ Read the repository instructions and check the roadmap before starting an approv
 
 After the locked restore, check formatting with `dotnet format RecipeBook.slnx --verify-no-changes --no-restore`. Review the manual style rules alongside the formatter result. [Agent instructions](AGENTS.md)
 
-Tests will be part of each vertical slice. Domain and Application tests will cover business behavior. Isolated Infrastructure and Web tests will cover local logic and UI components. Dedicated Infrastructure and Web integration tests will use local test services where appropriate, and Web end-to-end tests will exercise browser workflows. CI will run the required suites, formatting, build and dependency audit checks. [Architecture](docs/ARCHITECTURE.md)
+The solution includes seven xUnit v3 test projects and uses Microsoft Testing Platform. After a Release build, list the discovered cases with `dotnet test --solution RecipeBook.slnx --configuration Release --no-build --list-tests`.
+
+Run the unit, component and integration projects without installing a browser. These two project path patterns also select the suites for the planned Linux CI job.
+
+```sh
+for project in src/RecipeBook.*.Tests/*.csproj src/RecipeBook.*.IntegrationTests/*.csproj; do
+  dotnet test --project "$project" --configuration Release --no-build || exit $?
+done
+```
+
+Run the browser suite separately. Install Playwright's pinned Chromium headless shell after building or updating Playwright. The test starts its own loopback Kestrel host on a dynamic port.
+
+```sh
+pwsh src/RecipeBook.Web.EndToEndTests/bin/Release/net10.0/playwright.ps1 install chromium --only-shell
+dotnet test --project src/RecipeBook.Web.EndToEndTests/RecipeBook.Web.EndToEndTests.csproj --configuration Release --no-build
+```
+
+See the Playwright documentation for Linux system dependencies and the .NET installer API. The restored Playwright package includes licenses and notices for its bundled driver and Node.js under `.playwright/`. [Playwright browser setup](https://playwright.dev/dotnet/docs/browsers)
+
+Collect Cobertura line coverage separately for Domain and Application. The respective guidance is 90% and 80% once there is business code to measure. The percentages are reporting targets.
+
+```sh
+dotnet test --project src/RecipeBook.Domain.Tests/RecipeBook.Domain.Tests.csproj --configuration Release --no-build \
+  --results-directory artifacts/coverage/domain -- --coverlet --coverlet-output-format cobertura --coverlet-include '[RecipeBook.Domain]*'
+dotnet test --project src/RecipeBook.Application.Tests/RecipeBook.Application.Tests.csproj --configuration Release --no-build \
+  --results-directory artifacts/coverage/application -- --coverlet --coverlet-output-format cobertura --coverlet-include '[RecipeBook.Application]*'
+```
+
+The Domain, Application and Infrastructure smoke tests verify assembly loading until those projects expose behavior. Web smoke tests cover the configurable heading, Development and Production HTTP status, and browser rendering of the Danish startup page. All current test inputs are synthetic. Database, storage and feature-specific workflows will be tested as their implementations land. [Architecture](docs/ARCHITECTURE.md)
 
 ## Working with Codex
 
