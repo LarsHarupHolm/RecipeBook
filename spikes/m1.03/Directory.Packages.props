@@ -1,0 +1,7 @@
+<Project>
+  <Import Project="../../Directory.Packages.props" />
+
+  <ItemGroup>
+    <PackageVersion Include="QuestPDF" Version="2026.9.2" />
+  </ItemGroup>
+</Project>
