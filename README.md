@@ -101,9 +101,11 @@ and verify the result with a locked restore.
 
 Read the repository instructions and check the roadmap before starting an approved task. [Agent instructions](AGENTS.md) · [Roadmap](docs/ROADMAP.md)
 
-## Planned tests and code quality
+## Tests and code quality
 
-Tests will be part of each vertical slice. Domain and Application tests will cover business behavior. Isolated Infrastructure and Web tests will cover local logic and UI components. Dedicated Infrastructure and Web integration tests will use local test services where appropriate, and Web end-to-end tests will exercise browser workflows. CI will run the required suites, formatting, build and dependency audit checks. Commands will be added after verification in the repository. [Agent instructions](AGENTS.md) · [Architecture](docs/ARCHITECTURE.md)
+After the locked restore, check formatting with `dotnet format RecipeBook.slnx --verify-no-changes --no-restore`. Review the manual style rules alongside the formatter result. [Agent instructions](AGENTS.md)
+
+Tests will be part of each vertical slice. Domain and Application tests will cover business behavior. Isolated Infrastructure and Web tests will cover local logic and UI components. Dedicated Infrastructure and Web integration tests will use local test services where appropriate, and Web end-to-end tests will exercise browser workflows. CI will run the required suites, formatting, build and dependency audit checks. [Architecture](docs/ARCHITECTURE.md)
 
 ## Working with Codex
 

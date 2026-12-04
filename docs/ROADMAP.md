@@ -125,7 +125,7 @@ All tasks inherit the shared Definition of Done from `AGENTS.md`. Acceptance cri
 
 ### M0.04 — Configure code style and Git attributes
 
-- [ ] Verified implementation
+- [x] Verified implementation
 
 **Objective:** Configure code style and Git attributes.
 
@@ -139,7 +139,12 @@ All tasks inherit the shared Definition of Done from `AGENTS.md`. Acceptance cri
 
 **Documentation:** [Requirements](REQUIREMENTS.md) — Engineering foundation; no direct functional requirement ID.; [Architecture](ARCHITECTURE.md); [Design](DESIGN.md) where UI is affected; [Agent instructions](../AGENTS.md).
 
-**Evidence:** Pending.
+**Evidence:** Implementation commit `31e8c1e`, based on `cee38ce` with M0.03 verified and a clean starting tree.
+
+- The supplied `.editorconfig`, `.gitattributes` and `Directory.Build.props` were already tracked. Reviewed the settings and documented the formatter command, suggestion-level diagnostics and manual style rules in the README and agent instructions. The task added no analyzer suppressions and changed no package or lockfile.
+- On SDK `10.0.404`, `dotnet restore RecipeBook.slnx --locked-mode`, `dotnet build RecipeBook.slnx --configuration Release --no-restore --no-incremental`, `dotnet format --verify-no-changes` and `dotnet format style --verify-no-changes --no-restore --severity info --diagnostics IDE0290 IDE0011` passed. The Release build had zero warnings and errors. `dotnet package list --include-transitive --no-restore` showed only the Web SDK's existing implicit assets package.
+- A temporary C# sample produced the expected verification failures for CRLF, indentation, Allman brace placement and using order. With `--severity info`, the formatter suggested a primary constructor (`IDE0290`) and braces around a multiline return (`IDE0011`). Applying the formatter produced LF and two-space indentation, corrected the imports and braces, converted the constructor and preserved a valid short-return guard. It also left a single-line non-return body unbraced, confirming the need for manual review. The sample was removed before the final build and format checks.
+- `git ls-files --eol` confirmed LF in the index and working tree for all 31 tracked files. `git check-attr` confirmed LF for C# and binary handling for representative image, PDF and font paths. `git diff --cached --check` passed for the implementation commit. Test, browser and database checks were inapplicable to this task. No test projects exist at this stage.
 
 ### M0.05 — Create project-specific test projects under src
 
