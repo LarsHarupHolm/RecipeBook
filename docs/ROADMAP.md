@@ -322,7 +322,7 @@ All tasks inherit the shared Definition of Done from `AGENTS.md`. Acceptance cri
 
 ### M1.03 — Verify QuestPDF generation and licensing
 
-- [ ] Verified implementation
+- [x] Verified implementation
 
 **Objective:** Verify QuestPDF generation and licensing.
 
@@ -336,7 +336,14 @@ All tasks inherit the shared Definition of Done from `AGENTS.md`. Acceptance cri
 
 **Documentation:** [Requirements](REQUIREMENTS.md) — EXP-001, SEC-008; [Architecture](ARCHITECTURE.md); [Design](DESIGN.md) where UI is affected; [Agent instructions](../AGENTS.md).
 
-**Evidence:** Pending.
+**Evidence (4 December 2026):** Implementation commit `b1b047c` adds an opt-in [Linux PDF spike](../spikes/m1.03/README.md) outside the solution, CI and application dependency graph. The documented `docker run` with `bash /spike/verify.sh` exited 0 on Docker Desktop's Linux engine `29.10.1`, using the pinned Ubuntu 24.04.5 x64 image and .NET SDK `10.0.404`. The generation container ran offline with a 512 MiB memory limit and one CPU of quota. `ldd` resolved the bundled Skia and qpdf libraries using the image's existing Linux libraries, including `libstdc++` and `libz`. The generation container needed no additional OS packages.
+
+- QuestPDF `2026.9.2` rendered a 45,860-byte A4 PDF from synthetic data, using the local Inter and Lora fixtures. The first call took 117.0 ms wall time and 98.9 ms process CPU. The next three calls took 1.9–2.9 ms each. Peak process RSS after four serial renders was 66,200 KiB, including native allocations.
+- The separate `bash /spike/inspect.sh` run with Poppler `24.02.0` exited 0. `pdfinfo` identified one A4 page, `pdffonts` reported both font families as embedded subsets with Unicode maps, and `pdftotext` recovered all ten expected lines with `ÆØÅ`, `æøå` and `1,5`. Visual inspection of the 120 dpi raster confirmed the title, ingredients and instructions were readable without clipping or missing characters. Poppler emitted bounding-box warnings for Inter's Type 3 glyphs. The exploratory static OpenType build had the same warnings.
+- The shipped Community License v3.0 and License Selection Guide cover publicly distributed projects under OSI-approved licenses such as RecipeBook's MIT License. This finding uses the documented household scope and does not rely on personal revenue. The spike README records the package terms, native notices, release advisories and the Inter and Lora SIL OFL 1.1 notices and fixture hashes. QuestPDF has zero managed transitive dependencies for `net10.0`.
+- `dotnet restore <target> --locked-mode`, `dotnet build <target> --configuration Release --no-restore`, `dotnet format <target> --verify-no-changes --no-restore` and `dotnet package list --project <target> --include-transitive --vulnerable --no-restore` passed for both `RecipeBook.slnx` and `spikes/m1.03/RecipeBook.LinuxPdfSpike.csproj`. Both builds had zero warnings and errors. The NuGet audit reported no known vulnerabilities in the configured sources. The targeted `IDE0290` and `IDE0011` style check passed for the spike. With `PLAYWRIGHT_BROWSERS_PATH` set to the repository cache, `dotnet test --solution RecipeBook.slnx --configuration Release --no-build` passed all eight existing tests with zero skipped. Staged diff and LF checks passed.
+
+**Findings and limits:** The sample verifies Danish output and license eligibility for the spike. The verification covered a single untagged recipe PDF. Production export, accessibility and viewer compatibility, binary distribution review, concurrent workloads and App Service F1 behavior remain outside this run.
 
 ### M1.04 — Verify Azure availability, pricing and infrastructure plan
 
