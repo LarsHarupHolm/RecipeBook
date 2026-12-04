@@ -18,6 +18,8 @@ Read the relevant sections of `docs/REQUIREMENTS.md` (product behavior), `docs/A
 
 ## Git and delivery
 
+Use the owner's configured GitHub noreply identity for all owner-authored commits. Preserve intentional public contributor attribution and legitimate GitHub service identities under [SEC-001](docs/REQUIREMENTS.md#9-security-and-privacy).
+
 Use GitHub Flow: short-lived branches with type prefixes and kebab-case (`feature/recipe-management`, `fix/rating-validation`, `docs/update-architecture`). Never commit directly to `main`. Local branch creation, implementation, tests and logically scoped local Conventional Commits are authorized within the task. Check staged changes before committing. Push and PR creation require explicit user approval; approval for one action is not blanket approval for another. Never independently merge a PR or deploy to production. No destructive Git commands or discarding uncommitted changes without explicit approval; no force push to main or rewriting shared history. Preserve branch protection and required checks. PR descriptions include purpose, changes, tests, relevant requirements and risks. Human squash merge and branch deletion are the standard.
 
 Follow the documented CI/release/deployment design: Linux runners, locked restore, build/test/format/security checks, manually created SemVer releases, same verified artifact deployed through manual dispatch and protected environment. Separate approved infrastructure and migration operations; no startup migrations or automated database rollback. No production credentials for untrusted PRs. Pin external actions to full commit SHAs; use OIDC and least privilege. Serialize production deployments. Do not trigger deployment as part of ordinary coding work.
@@ -92,7 +94,7 @@ Blazor: Interactive Server, MudBlazor first, feature-based structure, separate f
 
 The repository is public; the application and its data are private. Deny by default, enforce server-side authorization on every relevant operation and resource, including direct HTTP endpoints and exports. Exactly two pre-approved household users, no open registration, secure external identity linking, no email-based automatic linking. Private notes are owner-only; ratings may be modified only by their owner. Follow the approved authentication, cookie, antiforgery, invitation and circuit revalidation design. No production development-auth bypass.
 
-Never commit real user data, passwords, credentials, tokens, personal identifiers or secrets, including fixtures, screenshots, migrations, logs and artifacts. Use local user secrets and approved Azure configuration/managed identities. Keep blobs private; validate file content and size, constrain decoding resources, correct orientation then strip metadata including GPS. Follow approved image compensation and orphan cleanup. Do not expose private content through public links, caches, logs or exports. Do not log sensitive data. Use structured logging and correlation IDs where appropriate. Liveness must not query SQL; no continuous DB polling.
+Never commit secrets, passwords, credentials, tokens, private household information, real application user data or other private personal information, including in fixtures, screenshots, migrations, logs and artifacts. Use local user secrets and approved Azure configuration/managed identities. Keep blobs private; validate file content and size, constrain decoding resources, correct orientation then strip metadata including GPS. Follow approved image compensation and orphan cleanup. Do not expose private content through public links, caches, logs or exports. Do not log sensitive data. Use structured logging and correlation IDs where appropriate. Liveness must not query SQL; no continuous DB polling.
 
 ## Tests and verification
 
@@ -114,7 +116,7 @@ Run relevant test projects using the repository's configured xUnit v3 runner and
 
 - Approved requirements and acceptance criteria are met; relevant edge cases and regressions tested.
 - Solution builds without warnings/errors; relevant new and existing tests and formatting checks pass.
-- Authorization is enforced on the server; no secrets or personal data in repository or artifacts.
+- Authorization is enforced on the server. Repository content and artifacts meet SEC-001 and SEC-005.
 - Database changes include reviewed migrations where required.
 - Relevant UI works on mobile and desktop, both themes, with accessibility checks.
 - Documentation reflects approved changes; no unrelated refactoring or dependencies; architecture and agent rules followed.

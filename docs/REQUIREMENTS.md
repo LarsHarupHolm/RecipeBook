@@ -164,7 +164,7 @@ Acceptance: Primary workflows are usable on mobile and desktop. Theme follows sy
 
 | ID | Requirement |
 |---|---|
-| SEC-001 | No secrets or real personal data shall be committed to the public repository, including Git history, configuration, test fixtures and seed data. |
+| SEC-001 | No secrets, credentials, private household information or real application user data shall be committed to the public repository, including Git history, configuration, test fixtures and seed data. Intentional public contributor attribution, including contributor names, GitHub usernames, GitHub noreply email addresses and copyright notices, is permitted. Personal email addresses should not be included in new commits. |
 | SEC-002 | All household data and application operations shall enforce authorization server-side, deny by default and validate resource access. |
 | SEC-003 | Images and private notes shall not be publicly accessible. Private notes shall only be accessible to their owner through the app. |
 | SEC-004 | Production shall use HTTPS. |
@@ -175,7 +175,7 @@ Acceptance: Primary workflows are usable on mobile and desktop. Theme follows sy
 | SEC-009 | PWA caching shall not expose private data to unauthorized users; offline caching of private recipe data is not required. |
 | SEC-010 | Secrets and approved identities shall be provisioned outside source control; prefer managed identities where supported. |
 
-Acceptance: Anonymous and unauthorized requests to pages, data and image endpoints fail. Direct requests cannot bypass UI controls. User A cannot access user B's private note by changing an identifier. No real credentials or user identifiers are present in tracked files or history. Test invalid uploads and authorization boundaries.
+Acceptance: Anonymous and unauthorized requests to pages, data and image endpoints fail. Direct requests cannot bypass UI controls. User A cannot access user B's private note by changing an identifier. No real credentials or application user identifiers are present in tracked files or history. Test invalid uploads and authorization boundaries.
 
 ## 10. Non-functional and operational requirements
 
