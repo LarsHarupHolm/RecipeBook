@@ -148,7 +148,7 @@ All tasks inherit the shared Definition of Done from `AGENTS.md`. Acceptance cri
 
 ### M0.05 — Create project-specific test projects under src
 
-- [ ] Verified implementation
+- [x] Verified implementation
 
 **Objective:** Create project-specific test projects under src.
 
@@ -162,7 +162,14 @@ All tasks inherit the shared Definition of Done from `AGENTS.md`. Acceptance cri
 
 **Documentation:** [Requirements](REQUIREMENTS.md) — NFR-007, SEC-006; [Architecture](ARCHITECTURE.md); [Design](DESIGN.md) where UI is affected; [Agent instructions](../AGENTS.md).
 
-**Evidence:** Pending.
+**Evidence:** Implementation commit `09b0db5`, based on `dd55f9c` with M0.04 verified and a clean starting tree.
+
+- On Windows with SDK `10.0.404`, `dotnet restore RecipeBook.slnx --locked-mode`, `dotnet build RecipeBook.slnx --configuration Release --no-restore --no-incremental`, `dotnet format RecipeBook.slnx --verify-no-changes --no-restore` and the suggestion-level `IDE0290` and `IDE0011` checks passed. The Release build had zero warnings and errors.
+- With xUnit v3 on Microsoft Testing Platform, `dotnet test --solution RecipeBook.slnx --configuration Release --no-build --list-tests` discovered 8 cases in 7 assemblies. The solution run passed all 8 with zero skipped. Separate project runs covered the bUnit component with AutoFixture synthetic input, Development and Production HTTP status via TestServer, and the localized Interactive Server startup page in Playwright Chromium over loopback Kestrel. Four smoke cases verify assembly loading for the Domain, Application and Infrastructure projects, which are still empty.
+- `dotnet sln RecipeBook.slnx list` and project-file inspection confirmed all 11 solution projects, all seven matching test directories and project names, and test references pointing to their corresponding production projects. Production projects have zero test references. The test class names, method names and mirrored paths and namespaces were reviewed. The README project globs for the planned Linux CI selected exactly the four unit and component projects and the two integration projects in a local Bash check. The browser project ran separately. The workflow and Linux runner verification are part of M0.07.
+- The two README Coverlet commands passed and wrote separate Cobertura reports for the Domain and Application assembly filters. Both reports had zero measurable lines because the production projects contain no business code yet. Line coverage guidance remains 90% and 80%, respectively.
+- `dotnet package list --include-transitive --vulnerable --no-restore` reported no known vulnerabilities for the configured sources. Reviewed resolved versions, package license metadata and Playwright's bundled notices. The packages are centrally pinned and locked. The four existing lockfiles changed to schema version 2 with the same production dependency graph. Moq and Testcontainers are deferred to the slices that use them. SQL Server, Azurite and WebKit were outside this smoke suite.
+- `git diff --cached --check` and LF review passed for the implementation commit. The staged file and credential-pattern reviews found no browser binaries, reports, secrets or real personal data.
 
 ### M0.06 — Configure SQL Server and Azurite with Docker Compose
 
