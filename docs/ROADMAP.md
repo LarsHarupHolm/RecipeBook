@@ -234,7 +234,12 @@ All tasks inherit the shared Definition of Done from `AGENTS.md`. Acceptance cri
 
 **Documentation:** [Requirements](REQUIREMENTS.md) — SEC-001, SEC-008, NFR-006; [Architecture](ARCHITECTURE.md); [Design](DESIGN.md) where UI is affected; [Agent instructions](../AGENTS.md).
 
-**Evidence:** Pending.
+**Evidence:** Local implementation commit `473089b`, based on `69bde8d` with M0.07 verified and a clean starting tree.
+
+- Renovate `45.14.1` passed `renovate-config-validator --strict --no-global renovate.json`. The offline `renovate --platform=local --dry-run=extract --print-config` detected central NuGet versions, the .NET SDK, GitHub Actions and Compose images. The resolved config confirmed grouped Monday UTC updates, immediate and separate `security` PRs for vulnerability alerts, disabled automerge and SHA pinning for actions. The PR template covers purpose, changes, verification, requirements and risks. The [README](../README.md#development-workflow) documents manual review and owner setup.
+- With .NET SDK `10.0.404`, locked restore, Release build and format verification passed. The build had zero warnings and errors. `dotnet package list --include-transitive --vulnerable --no-restore` found no known vulnerabilities in the configured sources. The first solution test run passed seven tests and failed the browser test because Playwright looked in its default cache. With `PLAYWRIGHT_BROWSERS_PATH` set to the existing `artifacts/playwright-browsers` cache, `dotnet test --solution RecipeBook.slnx --configuration Release --no-build` passed all eight tests with zero skipped. Staged diff and LF checks passed.
+- Read-only GitHub API inspection on 4 December 2026 confirmed the active `Default` ruleset covers `main`. It requires a pull request with zero approving reviews, blocks force pushes and has an empty bypass list. GitHub reported secret scanning, push protection and Dependabot alerts enabled. Repository settings allow squash merging only, disable auto-merge and delete head branches after merging.
+- Both `Build and test` and `Analyze C#` succeeded on the existing `main` commit `69bde8d`. The ruleset has no required status checks. The owner still needs to require both checks and verify the settings. GitHub provides the required controls for public repositories. Hosted Renovate operation, including generated lockfiles, remains unverified until the owner enables the app for the landed configuration.
 
 **M0 gate:** [ ] Owner approval pending (record evidence and approval here).
 

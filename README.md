@@ -200,7 +200,20 @@ Stop after the task and report in English.
 
 ## Development workflow
 
-This is a personally maintained project, not an actively solicited community project. Development follows GitHub Flow with short-lived branches, Conventional Commits, passing checks and squash merges. Push, pull requests, releases and infrastructure changes follow the owner approval rules in AGENTS.md. Do not change project scope or architecture without approval.
+Start each approved task on a short-lived, type-prefixed branch from `main`, such as `feature/recipe-management`, and use English Conventional Commits. Open a pull request into `main` and use the template to record the purpose, changes, verification, applicable requirements and risks. The owner reviews the PR, waits for the required checks, squash-merges it and ensures GitHub deletes the branch. Pushes, pull requests, releases and infrastructure changes follow the owner approval rules. [PR template](.github/pull_request_template.md) · [Agent instructions](AGENTS.md)
+
+### Dependency updates
+
+Renovate can open regular updates on Mondays (UTC). It groups minor and patch updates and groups digest updates. Vulnerability fixes based on GitHub alerts can open separately outside the weekly schedule and carry the `security` label. Automerge is disabled for all Renovate PRs. Before merging, review release notes, license changes and affected lockfiles, confirm the required checks passed and verify that GitHub Actions still use full commit SHAs. If lockfiles need regeneration, follow the setup instructions above. [Renovate configuration](renovate.json) · [Vulnerability alerts](https://docs.renovatebot.com/configuration-options/#vulnerabilityalerts) · [Getting started](#getting-started)
+
+After the configuration lands on `main`, the owner can enable the Mend Renovate GitHub App for RecipeBook. In GitHub's security settings, verify that the dependency graph and Dependabot alerts are enabled and grant the app read access to Dependabot alerts so it can propose fixes. Review the Dependency Dashboard and the first update PR for grouping, lockfiles and full action SHAs. [Renovate onboarding](https://docs.renovatebot.com/getting-started/installing-onboarding/)
+
+### Owner setup for GitHub protection
+
+1. In **Settings → Rules → Rulesets**, use an active branch ruleset targeting `main` with no bypass actors. Require a pull request with zero required approving reviews for solo maintenance. Enable **Block force pushes**. [GitHub ruleset setup](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository)
+2. Enable **Require status checks to pass** and select `Build and test` and `Analyze C#`, both from GitHub Actions. Use the job names shown on a successful run. If a check is unavailable in the picker, wait for the corresponding workflow to complete on an authorized commit and verify the check before declaring the protection complete. [GitHub rules for required checks](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#require-status-checks-to-pass-before-merging)
+3. In **Settings → General → Pull Requests**, allow squash merging only, keep auto-merge disabled, and enable automatic deletion of head branches after merging. [GitHub merge settings](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges)
+4. In **Settings → Advanced Security**, verify that secret scanning and repository push protection are enabled where available. Record the effective rules, required check names, security settings and any unavailable controls under M0.08 in the roadmap. [GitHub security settings](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-security-and-analysis-settings-for-your-repository)
 
 ## Documentation
 
