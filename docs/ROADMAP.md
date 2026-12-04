@@ -100,7 +100,7 @@ All tasks inherit the shared Definition of Done from `AGENTS.md`. Acceptance cri
 
 ### M0.03 — Configure SDK, central packages and compiler settings
 
-- [ ] Verified implementation
+- [x] Verified implementation
 
 **Objective:** Configure SDK, central packages and compiler settings.
 
@@ -114,7 +114,14 @@ All tasks inherit the shared Definition of Done from `AGENTS.md`. Acceptance cri
 
 **Documentation:** [Requirements](REQUIREMENTS.md) — SEC-008, NFR-006; [Architecture](ARCHITECTURE.md); [Design](DESIGN.md) where UI is affected; [Agent instructions](../AGENTS.md).
 
-**Evidence:** Pending.
+**Evidence:** Implementation commit `7f69d4e`, based on `e320ee4` with M0.02 verified and a clean starting tree.
+
+- `dotnet --version` selected the installed .NET 10 SDK `10.0.404` from `global.json`. Roll-forward and prerelease SDK selection are disabled.
+- `dotnet restore --locked-mode`, `dotnet build -c Release` and `dotnet format --verify-no-changes --no-restore` passed. The Release build produced all four assemblies with zero warnings and errors. All four tracked `packages.lock.json` files remained unchanged.
+- `dotnet msbuild -getProperty` confirmed that all four projects use stable C# 14, nullable reference types, implicit usings, warnings as errors, built-in .NET analyzers, build-time code style enforcement, Central Package Management, lockfile generation and `NuGetAuditMode=all`.
+- `dotnet package list --include-transitive --no-restore` found only the SDK's auto-referenced `Microsoft.AspNetCore.App.Internal.Assets` version `10.0.15` in Web. Its package metadata declares MIT and the package includes `THIRD-PARTY-NOTICES.TXT`. No explicit or preview packages were introduced.
+- `dotnet package list --include-transitive --vulnerable --no-restore` reported no known vulnerabilities for the configured sources. The successful restore and audit used approval for SDK cache and NuGet network access, respectively, after sandbox-restricted attempts failed.
+- No test projects exist at this stage. The task changes build configuration only, so browser checks were outside its verification scope.
 
 ### M0.04 — Configure code style and Git attributes
 
