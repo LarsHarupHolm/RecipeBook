@@ -288,7 +288,7 @@ All tasks inherit the shared Definition of Done from `AGENTS.md`. Acceptance cri
 
 ### M1.02 — Verify HEIC decoding and WebP image processing on Linux
 
-- [ ] Verified implementation
+- [x] Verified implementation
 
 **Objective:** Verify HEIC decoding and WebP image processing on Linux.
 
@@ -302,7 +302,23 @@ All tasks inherit the shared Definition of Done from `AGENTS.md`. Acceptance cri
 
 **Documentation:** [Requirements](REQUIREMENTS.md) — IMG-002, IMG-003, IMG-006; [Architecture](ARCHITECTURE.md); [Design](DESIGN.md) where UI is affected; [Agent instructions](../AGENTS.md).
 
-**Evidence:** Pending.
+**Evidence (4 December 2026):** Implementation commit `d881062` adds an opt-in spike under [spikes/m1.02](../spikes/m1.02/README.md), outside the solution, CI and application dependency graph. The documented `docker run` with `bash /spike/verify.sh` exited 0 on Docker Desktop's Linux engine `29.10.1`, using the pinned Ubuntu 24.04.5 x64 SDK image and .NET `10.0.404`. The offline container had a 512 MiB memory ceiling, a one-CPU quota and a read-only build mount. `ldd` resolved the native library with the base image's loader, `libc`, `libm`, `libpthread` and `libresolv`. No codec packages were installed in the verification container. Magick.NET Q8 x64 `15.1.1` reported ImageMagick `7.1.2-36` and its bundled HEIC, JPEG, PNG and WebP delegates.
+
+- All four 12.2 MP synthetic inputs decoded and produced aspect-ratio-preserving WebP images with long edges of 1920 and 400 pixels at quality 80. The JPEG's EXIF orientation and the HEIC's 90° clockwise container rotation both produced the expected portrait dimensions and quadrant colors. Each source contained synthetic EXIF and GPS. Both output variants passed decoded-profile and raw RIFF-chunk checks for metadata removal. A 128 × 96 PNG stayed at its original size for both variants.
+- The runner rejected a GIF named as JPEG, truncated PNG, empty input, an input one byte over 20,000,000 bytes, a 20 MP PNG above the trial 16 MP limit, and an 8193-pixel-wide PNG above the trial axis limit. The earlier HEIC encode probe returned `NoEncodeDelegateForThisImageFormat`. The verified workflow uses HEIC as input and WebP for output. Independent `heif-info` inspection confirmed that the synthetic source is an 8-bit 4:2:0 HEVC image with EXIF and the intended container rotation.
+- The table records the final run. Each format used a fresh process and four serial conversions. Peak RSS is the process high-water mark including native allocations. CPU is process time across each conversion. Fixture generation, process startup, policy initialization and output verification are outside the timing.
+
+| Input | First conversion (ms wall) | Next three (ms wall) | CPU range (ms) | Peak RSS (KiB) | Input / full WebP / thumbnail (bytes) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| JPEG | 437.3 | 375.6–382.1 | 374.0–412.0 | 143,908 | 146,262 / 5,742 / 518 |
+| PNG | 426.0 | 376.2–383.3 | 374.6–410.6 | 166,032 | 10,283 / 6,010 / 528 |
+| WebP | 370.3 | 326.2–330.9 | 324.6–357.4 | 155,608 | 22,858 / 5,956 / 552 |
+| HEIC | 425.2 | 368.5–377.9 | 372.8–415.0 | 136,612 | 19,427 / 5,742 / 518 |
+
+- Locked restore, Release build and format verification passed for both `RecipeBook.slnx` and `spikes/m1.02/RecipeBook.LinuxImageSpike.csproj`. Both builds had zero warnings and errors. The NuGet direct and transitive audit command `dotnet package list --project <target> --include-transitive --vulnerable --no-restore` reported no known vulnerabilities in the configured sources. The targeted style check for `IDE0290` and `IDE0011` passed for the spike. `dotnet test --solution RecipeBook.slnx --configuration Release --no-build` passed all eight existing tests with zero skipped after setting `PLAYWRIGHT_BROWSERS_PATH` to the documented repository cache. The first run failed to locate Chromium at the default path. Staged diff and LF checks passed.
+- The spike README records the reviewed Apache-2.0 package manifests, upstream native notices and relevant release advisories. The bundled HEIC decoder uses libheif `1.23.7` and libde265 `1.1.3` under LGPL terms. Corresponding-source and relinking obligations for redistributed binaries and HEVC patent applicability remain for owner review before shipping artifacts that include the codec.
+
+**Findings and limits:** The four-format conversion path is verified for the pinned Linux stack and the synthetic fixture set. Physical-device uploads, additional HEIC variants, concurrent processing, production limits, and Azure F1 behavior remain outside this run. The PNG fixture reached the largest process peak at about 162 MiB. The production workload and distribution review remain open.
 
 ### M1.03 — Verify QuestPDF generation and licensing
 
