@@ -196,7 +196,7 @@ All tasks inherit the shared Definition of Done from `AGENTS.md`. Acceptance cri
 
 ### M0.07 — Configure CI and security workflows
 
-- [ ] Verified implementation
+- [x] Verified implementation
 
 **Objective:** Configure CI and security workflows.
 
@@ -210,7 +210,13 @@ All tasks inherit the shared Definition of Done from `AGENTS.md`. Acceptance cri
 
 **Documentation:** [Requirements](REQUIREMENTS.md) — NFR-006, NFR-007, SEC-005, SEC-008; [Architecture](ARCHITECTURE.md); [Design](DESIGN.md) where UI is affected; [Agent instructions](../AGENTS.md).
 
-**Evidence:** Pending.
+**Evidence:** Implementation commit `ac46c8f`, based on `8cf437d` with M0.06 verified and a clean starting tree. Used the local inspection verification path while remote approval was pending.
+
+- `actionlint` 1.7.12 passed on both workflows. Reviewed the four upstream action releases and all seven full-SHA references. Both workflows target Ubuntu 24.04 and run on pull requests targeting `main` and pushes to `main`. CI grants `contents: read`. CodeQL uses C# build mode `none` and adds only `security-events: write` for results. Both disable persisted checkout credentials. The workflow review found no production environment, secrets, OIDC or deployment references.
+- On Windows with SDK `10.0.404`, `dotnet restore RecipeBook.slnx --locked-mode`, `dotnet build RecipeBook.slnx --configuration Release --no-restore` and `dotnet format RecipeBook.slnx --verify-no-changes --no-restore` passed. The build had zero warnings and errors. The NuGet audit properties enabled direct and transitive auditing at low severity and above with warnings as errors. `dotnet package list --include-transitive --vulnerable --no-restore` found no known vulnerabilities for the configured sources. All 11 lockfiles were unchanged.
+- Ran the three CI test commands and loops with Git Bash and Playwright's cached Chromium headless shell. All 8 tests across 7 projects passed with zero skipped. `dotnet test --solution RecipeBook.slnx --configuration Release --no-build` independently passed all 8. The artifact pattern matched both generated Cobertura reports, each with zero measurable lines. The upload step sets `retention-days: 14`.
+- With GitHub's Bash error flags, both test loops stopped at the first simulated nonzero `dotnet test` exit and preserved its status. The Chromium step returned exit code `2` when an empty browser cache caused one real test failure. The suite passed again with the pinned browser cache. The local staged diff and LF checks passed.
+- The Playwright installer wrapper was blocked by the local Windows PowerShell signing policy. A dry run of the bundled Playwright CLI confirmed the headless-shell selection. GitHub-hosted execution, Linux browser dependency installation, artifact upload and CodeQL result publication remain unverified pending remote approval.
 
 ### M0.08 — Configure Renovate, PR template and repository protection
 
