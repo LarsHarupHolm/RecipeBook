@@ -82,7 +82,9 @@ The tree is a target, not a statement that all files or projects exist. Test pro
 
 ## Getting started
 
-From the repository root, use the .NET 10 SDK. The startup was verified with SDK `10.0.404`. If multiple SDKs are installed, check which SDK `dotnet --version` selects before running these commands.
+Install the exact .NET SDK version specified in `global.json` (`10.0.404`).
+SDK roll-forward is disabled and prerelease SDKs are excluded.
+From the repository root, confirm the selected version with `dotnet --version` before running these commands.
 
 ```sh
 dotnet restore RecipeBook.slnx --locked-mode
@@ -91,6 +93,11 @@ dotnet run --project src/RecipeBook.Web --configuration Release --no-build
 ```
 
 Open `http://127.0.0.1:5130` to see the Danish startup page. The launch profile uses `Development` and binds to loopback. The page defaults to the name Opskriften. Set the `ProductName` configuration key to change the title and heading. The startup page is available only in `Development` and runs without local services.
+
+Declare explicit NuGet package versions in `Directory.Packages.props` and commit each project's `packages.lock.json`.
+The pinned SDK supplies the version of the Web project's implicit `Microsoft.AspNetCore.App.Internal.Assets` package.
+When updating dependencies or the SDK, regenerate any affected lockfiles with `dotnet restore RecipeBook.slnx --force-evaluate`
+and verify the result with a locked restore.
 
 Read the repository instructions and check the roadmap before starting an approved task. [Agent instructions](AGENTS.md) · [Roadmap](docs/ROADMAP.md)
 
