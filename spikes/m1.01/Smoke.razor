@@ -1,0 +1,35 @@
+@page "/"
+@inject IStringLocalizer<Smoke> Text
+@inject LocalIntegration Integration
+
+<main>
+  <h1>@Text["Heading"]</h1>
+  <button type="button" @onclick="RunAsync" disabled="@_running">@Text["Run"]</button>
+  <p role="status" data-result="@_result">@Text[_result]</p>
+</main>
+
+@code {
+  private string _result = "Ready";
+  private bool _running;
+
+  private async Task RunAsync()
+  {
+    _running = true;
+    _result = "Running";
+    try
+    {
+      using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+      await Integration.RunAsync(timeout.Token);
+      _result = "Passed";
+    }
+    catch (Exception exception)
+    {
+      Console.Error.WriteLine($"Service verification failed ({exception.GetType().Name}).");
+      _result = "Failed";
+    }
+    finally
+    {
+      _running = false;
+    }
+  }
+}

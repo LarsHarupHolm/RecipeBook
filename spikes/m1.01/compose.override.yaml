@@ -1,0 +1,4 @@
+services:
+  azurite:
+    environment:
+      AZURITE_ACCOUNTS: ${RECIPEBOOK_M101_AZURITE_ACCOUNTS:?Run Verify.ps1 to generate a disposable Azurite account}
