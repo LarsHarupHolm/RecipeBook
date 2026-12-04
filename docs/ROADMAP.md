@@ -252,7 +252,7 @@ All tasks inherit the shared Definition of Done from `AGENTS.md`. Acceptance cri
 - With SDK `10.0.404`, locked restore, Release build and format verification passed. Build reported zero warnings and errors. The direct and transitive NuGet audit found no known vulnerabilities in the configured sources. All eight solution tests passed with zero skipped, including Chromium using the existing Playwright browser cache.
 - The owner accepted the previously identified personal contributor email in historical Git metadata as a one-time legacy privacy exception. The owner chose to retain the existing history and acknowledges that the information may remain publicly accessible. Future owner-authored commits use the configured GitHub noreply identity. Intentional public contributor attribution and legitimate GitHub service identities are preserved.
 
-**M0 gate:** [ ] Owner approval pending. All eight M0 tasks have verified evidence above. The first hosted Renovate update PR remains an explicitly deferred verification.
+**M0 gate:** [x] Owner approved on 4 December 2026. All eight M0 tasks were verified, including reproducible local setup, locked restore and Release build, format and dependency checks, eight passing automated tests, [hosted CI and CodeQL](#m007--configure-ci-and-security-workflows), and [effective `main` protections](#m008--configure-renovate-pr-template-and-repository-protection). The accepted legacy Git metadata exception and the deferred first hosted Renovate update PR verification are recorded above.
 
 ## M1 — Technical Proof of Concept
 
