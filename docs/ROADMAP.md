@@ -347,7 +347,7 @@ All tasks inherit the shared Definition of Done from `AGENTS.md`. Acceptance cri
 
 ### M1.04 — Verify Azure availability, pricing and infrastructure plan
 
-- [ ] Verified implementation
+- [x] Verified implementation
 
 **Objective:** Verify Azure availability, pricing and infrastructure plan.
 
@@ -375,7 +375,9 @@ All tasks inherit the shared Definition of Done from `AGENTS.md`. Acceptance cri
 
 **Approved Sweden Central configuration (2026-12-04):** The owner approved application resources in Sweden Central under the existing Free Trial subscription and West Europe bootstrap group. The application Bicep now omits the idle-delay override and retains 1-vCore SQL with the free limit and monthly `AutoPause`. Provider validation and what-if on the updated template passed with the documented resource names and a placeholder Entra group. What-if reported 14 expected creates.
 
-**Pending:** Run provider validation and what-if with the actual SQL Entra administrator group supplied privately. Azure CLI found zero security groups visible to the signed-in account. Keep M1.04 open until final-input verification succeeds. The West Europe bootstrap remains in place. Any quota request, bootstrap change, role assignment or application deployment requires explicit owner approval.
+**Final-input verification (2026-12-04):** Azure CLI resolved the approved Entra security group and verified that the signed-in owner is both a member and an owner. The final parameter file is stored outside the repository. On the existing Free Trial subscription and West Europe resource group, `az deployment group validate` and `az deployment group what-if` both passed with `ProviderNoRbac` and incremental mode. What-if reported 14 expected creates for the Sweden Central application, with the SQL free limit enabled, monthly `AutoPause` and no idle-delay override. The resource inventory remained empty. Application template commit `1965929`. [Final preflight evidence](../spikes/m1.04/README.md#approved-sweden-central-preflight--2026-12-04)
+
+**Remaining approval:** Request explicit owner approval before any application provisioning. Live F1 capacity, runtime behavior and data-plane access remain to be tested during the separately authorized spike. The West Europe bootstrap remains in place.
 
 ### M1.05 — Verify approved Azure F1 deployment and SQL connectivity
 
